@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- App (PWA): Angaben für Desktop-Verknüpfung und „Zum Home-Bildschirm“ -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00537c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pausenzeit">
+<meta name="application-name" content="Pausenzeit">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<title>Pausenzeit JDBK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, laut genug fürs Touchpanel – Turnhallen-Ansage, nicht Broschüre
+   IDEA: ein Fächer Übungskarten wie der AOK-Pausenfächer – suchen, ziehen, an die Tafel
+   PICTURE: das Werkzeug selbst: Suche + Kartenfächer; im Player ein großer Ring-Timer auf Vollfläche
+   COLOUR and TYPE: JDBK-Blau #00537c + Nachtblau #002233 (Schul-CI), Koralle = bewegt, Grün = fokussiert; Barlow wie jdbk.de
+   LAYOUT: Petrol-Band mit Suche oben, Filterleiste, Kartenraster, dann Programme, fit4future, Krankenkassen */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f8fa,#061520);--ink:light-dark(#002233,#e6eef4);--mute:light-dark(#4d6170,#9db2c2);
+--card:light-dark(#ffffff,#0d2230);--line:light-dark(#dbe4ea,#1d3647);
+--move:light-dark(#e8492a,#ff7a5c);--moveT:light-dark(#fff0eb,#2b1813);
+--calm:light-dark(#00537c,#4aa3d6);--calmT:light-dark(#eaf2f8,#0b2635);--focus:light-dark(#0b7a5a,#3cc79a);--focusT:light-dark(#e7f5ef,#0b2a22);
+--band:light-dark(#00537c,#002233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--move);outline-offset:2px}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-bottom:28px;padding-top:max(clamp(24px,3.5vw,52px),env(safe-area-inset-top))}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.logo{background:#fff;border-radius:14px;padding:8px 14px;line-height:0}
+.logo img{height:clamp(44px,6vw,64px);width:auto}
+.brand span{font-weight:600;opacity:.85;font-size:16px}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h3{font-size:21px;line-height:1.2;margin:0}
+.sub{margin:0 0 20px;opacity:.85;max-width:62ch}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.search{flex:1 1 320px;display:flex;align-items:center;gap:10px;background:#fff;color:#002233;border-radius:14px;padding:0 16px;min-height:56px}
+.search input{border:0;outline:0;background:none;font-size:19px;width:100%;min-height:52px}
+.search svg{flex:none}
+.big{min-height:56px;padding:0 22px;border-radius:14px;border:0;font-weight:700;font-size:17px}
+.b-move{background:var(--move);color:#fff}
+.b-ghost{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.35)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:12px 32px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2)}
+.fg{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;align-items:start}
+.fg.wide{grid-column:1/-1}
+.fg span{font-size:16px;font-weight:700;line-height:42px;white-space:nowrap}
+.fg div{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:#fff;color:#00537c;border-color:#fff;font-weight:700}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:14px}
+.meta p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card.m{background:linear-gradient(var(--moveT),var(--card) 70%)}
+.card.e{background:linear-gradient(var(--calmT),var(--card) 70%)}
+.card.f{background:linear-gradient(var(--focusT),var(--card) 70%)}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;color:#fff}
+.m .pill{background:var(--move)}.e .pill{background:var(--calm)}.f .pill{background:var(--focus)}
+.min{font-weight:800;font-size:15px;color:var(--mute);white-space:nowrap}
+.card p{margin:0;color:var(--mute);font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tags i{font-style:normal;font-size:13px;border:1px solid var(--line);padding:2px 9px;border-radius:999px;color:var(--mute)}
+.go{margin-top:4px;min-height:48px;border-radius:12px;border:0;font-weight:700;font-size:17px;color:#fff}
+.m .go{background:var(--move)}.e .go{background:var(--calm)}.f .go{background:var(--focus)}
+.rt{font-size:15px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px}.rt b{color:#e8a200;letter-spacing:1px}.rt i{font-style:normal;color:var(--mute);font-weight:500}
+.rate{margin-top:20px;background:rgba(255,255,255,.14);border-radius:18px;padding:14px 16px;display:none}
+.rate.on{display:block}
+.rate p{margin:0 0 8px;font-weight:700;font-size:clamp(17px,1.8vw,22px)}
+.stars{display:flex;gap:6px;flex-wrap:wrap}
+.stars button{width:clamp(48px,6vw,64px);height:clamp(48px,6vw,64px);border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff;font-size:clamp(26px,3.4vw,36px);line-height:1}
+.stars button.hi{background:#ffc93c;border-color:#ffc93c;color:#002233}
+.stars button:disabled{opacity:.7}
+.rate small{display:block;margin-top:8px;font-size:15px;min-height:1.4em}
+.sendbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px}.sendbox[hidden]{display:none}
+.sendbtn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:#ffc93c;color:#002233;font-weight:700;text-decoration:none;font-size:16px}
+.sendbox span{font-size:14px;opacity:.85}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:22px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}.kpi b{display:block;font-size:clamp(30px,4vw,42px);line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:15px}
+.scols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 40px}.scols h3{font-size:18px;margin:0 0 10px}
+.srow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}.srow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.sbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.sbar i{display:block;height:100%;border-radius:7px}.sbar.m i{background:var(--move)}.sbar.e i{background:var(--calm)}.sbar.f i{background:var(--focus)}
+.snote{color:var(--mute);font-size:14px;margin:16px 0 0}
+@media(max-width:600px){.srow{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}}
+.pendbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:-4px 0 16px;color:var(--mute);font-size:15px}.pendbar p{margin:0}.pendbar .sendbox{margin:0}
+.empty{padding:40px;text-align:center;border:2px dashed var(--line);border-radius:20px;color:var(--mute)}
+.progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.prog p{margin:0;color:var(--mute);font-size:16px}
+.prog button{margin-top:auto;min-height:52px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700}
+.f4f{background:#002233;color:#fff}
+.f4f .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.code{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}
+.code b{font-size:clamp(40px,7vw,72px);letter-spacing:.04em;background:#fff;color:#00537c;padding:4px 22px;border-radius:16px;line-height:1.15}
+.code button{min-height:52px;padding:0 18px;border-radius:12px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:700}
+.qrbox{background:#fff;border-radius:20px;padding:18px;justify-self:center;text-align:center;color:#002233;font-size:14px}
+#qr{width:200px;height:200px;display:grid;place-items:center}
+#qr img,#qr canvas{width:200px;height:200px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.lg{margin:26px 0 12px;font-size:20px}.lg span{font-size:14px;color:var(--mute);font-weight:500}
+.lnk{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.lnk small{display:block;color:var(--mute);font-size:14px;font-weight:700}
+.lnk strong{display:block;font-size:18px;margin:2px 0 4px}
+.lnk span{color:var(--mute);font-size:15px}
+.hint{margin-top:22px;padding:16px 18px;border-radius:16px;background:var(--calmT);font-size:15px}
+footer{color:var(--mute);font-size:14px}
+/* Player */
+#player{position:fixed;inset:0;height:100vh;height:100dvh;z-index:20;display:none;flex-direction:column;color:#fff;background:var(--calm);padding:max(16px,2.5vw);padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+#player.on{display:flex}
+#player.m{background:var(--move)}
+#player.f{background:var(--focus)}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ptop h3{font-size:clamp(20px,2.4vw,30px)}
+.ptop .r{display:flex;gap:8px;flex-wrap:wrap}
+.pb{min-height:52px;min-width:52px;padding:0 16px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:16px}
+.pb[aria-pressed=true]{background:#fff;color:#002233}
+.pmain{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,4vw,60px);align-items:center;padding:16px 0}
+.pstep{font-size:16px;opacity:.85;font-weight:700}
+.ptext{font-size:clamp(28px,4.6vw,62px);line-height:1.15;font-weight:700;margin:10px 0 0;text-wrap:balance}
+.ptip{margin-top:18px;font-size:clamp(17px,1.7vw,22px);opacity:.9;max-width:50ch}
+.ring{position:relative;width:clamp(200px,28vw,360px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(48px,7vw,96px);font-weight:800}
+.pbot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px;max-width:760px;width:100%;margin:0 auto}
+.pbot .pb{min-height:72px;min-width:0;font-size:20px;padding:0 8px}
+.pbot .main{background:#fff;color:#002233}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0}
+@media(max-width:760px){.pmain{grid-template-columns:1fr;justify-items:center;text-align:center}.stars{justify-content:center}.ptip{margin-inline:auto}.f4f .wrap{grid-template-columns:1fr}}
+@media(max-width:600px){.fg{grid-template-columns:1fr;gap:6px}.fg span{line-height:1.3;font-size:15px}.chip{min-height:40px;padding:0 13px;font-size:15px}.pmain{padding:8px 0;gap:14px}.ring{width:min(46vw,190px)}.ptext{font-size:clamp(22px,6.5vw,30px)}.ptip{font-size:16px;margin-top:10px}.ptop h3{font-size:18px;width:100%}.ptop .r{flex-wrap:nowrap;gap:6px}.ptop .pb{min-height:44px;min-width:44px;padding:0 10px;font-size:14px}.pbot{gap:8px;position:sticky;bottom:0}.pbot .pb{min-height:60px;font-size:16px;white-space:nowrap}}
+@media(max-height:560px){.ring{width:150px}.pbot .pb{min-height:52px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+
+
+<header class="band">
+  <div class="wrap">
+    <div class="brand"><div class="logo"><img src="data:image/webp;base64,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" alt="Joseph-DuMont-Berufskolleg"></div><span>Gesundheitsteam · Bewegte &amp; entspannte Pause</span></div>
+    <h1>Pausenzeit: bewegt, entspannt, fokussiert</h1>
+    <p class="sub"><span id="nEx">49</span> kurze Pausen für Klasse und Kollegium – Übung suchen, antippen, gemeinsam mitmachen. Für das Touchpanel gebaut.</p>
+    <div class="searchrow">
+      <label class="search" for="q">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00537c" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
+        <input id="q" type="search" placeholder="Suchen, z. B. Nacken, Atmung …" aria-label="Übungen durchsuchen">
+      </label>
+      <button class="big b-move" id="rnd" type="button">Zufallsübung</button>
+      <button class="big b-ghost" id="reset" type="button">Zurücksetzen</button>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <div class="meta"><h2 style="margin:0">Übungen</h2><p id="count" aria-live="polite"></p></div>
+      <div class="pendbar"><p id="basestamp"></p><div class="sendbox" hidden><a class="sendbtn" target="_blank" rel="noopener" href="#">Ergebnis senden</a><span>Bewertungen von diesem Gerät, die noch nicht gesendet wurden.</span></div></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>Fertige Pausenprogramme</h2>
+      <div class="progs" id="progs"></div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>Nutzungsstatistik</h2>
+      <div id="stats"></div>
+    </div>
+  </section>
+
+  <section class="band f4f">
+    <div class="wrap">
+      <div>
+        <h2>fit4future Teens</h2>
+        <p style="margin:0;max-width:56ch">Unsere Schule macht bei fit4future Teens mit, dem Präventionsprogramm der fit4future foundation mit der DAK-Gesundheit. Schülerinnen und Schüler melden sich mit unserer Schul-ID an:</p>
+        <div class="code"><b id="fid">J7143</b><button type="button" id="copyid">ID kopieren</button></div>
+        <p style="margin:0"><a href="https://teens.fit-4-future.de/" style="font-weight:700">teens.fit-4-future.de</a> öffnen oder den QR-Code mit dem Handy scannen.</p>
+      </div>
+      <div class="qrbox"><div id="qr" aria-label="QR-Code zu teens.fit-4-future.de">QR-Code lädt …</div><div style="margin-top:6px">teens.fit-4-future.de</div></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Mehr zum Mitmachen: Krankenkassen &amp; Partner</h2>
+      <p style="margin:0;color:var(--mute)">Die Suche oben filtert auch diese Links – z. B. „Video“, „Rücken“ oder „Azubi“.</p>
+      <div id="links"></div>
+      <p class="hint"><strong>Sicherheit:</strong> Vor bewegten Übungen Taschen und Stühle aus dem Weg räumen und auf Abstand achten. Niemand muss mitmachen – wer nicht kann oder will, macht die ruhige Variante im Sitzen. Bei Schmerzen sofort aufhören. Partnerübungen mit Berührung nur, wenn beide einverstanden sind.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Pausenzeit · Joseph-DuMont-Berufskolleg Köln · Gesundheitsteam. Bewertungen sind anonym: Gesendet werden nur Übung, Anzahl der Stimmen und Sternesumme über ein Google-Formular der Schule – keine Namen, keine E-Mail-Adressen. Übungstexte eigene Zusammenstellung; Links führen zu den Angeboten der Kassen und Partner.</div></footer>
+
+<div id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <div class="ptop">
+    <h3 id="ptitle"></h3>
+    <div class="r">
+      <button class="pb" id="pauto" type="button" aria-pressed="true">Auto-Weiter</button>
+      <button class="pb" id="psound" type="button" aria-pressed="true">Ton</button>
+      <button class="pb" id="pfs" type="button">Vollbild</button>
+      <button class="pb" id="pclose" type="button" aria-label="Schließen">Schließen ✕</button>
+    </div>
+  </div>
+  <div class="pmain">
+    <div>
+      <div class="pstep" id="pstep"></div>
+      <p class="ptext" id="ptext"></p>
+      <p class="ptip" id="ptip"></p>
+      <div class="rate" id="prate"><p id="pq">Wie fandet ihr die Übung?</p><div class="stars" id="pstars" role="group" aria-label="Übung mit 1 bis 5 Sternen bewerten"><button type="button" data-r="1" aria-label="1 von 5 Sternen">★</button><button type="button" data-r="2" aria-label="2 von 5 Sternen">★</button><button type="button" data-r="3" aria-label="3 von 5 Sternen">★</button><button type="button" data-r="4" aria-label="4 von 5 Sternen">★</button><button type="button" data-r="5" aria-label="5 von 5 Sternen">★</button></div><small id="pthanks" aria-live="polite"></small><div class="sendbox" hidden><a class="sendbtn" target="_blank" rel="noopener" href="#">Ergebnis senden</a><span>Öffnet das Formular – dort auf „Senden“ tippen.</span></div></div>
+    </div>
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle id="parc" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+      <div class="t" id="ptime">0</div>
+    </div>
+  </div>
+  <div class="pbot">
+    <button class="pb" id="pprev" type="button">◀ Zurück</button>
+    <button class="pb main" id="pplay" type="button">Start</button>
+    <button class="pb" id="pnext" type="button">Weiter ▶</button>
+  </div>
+  <div class="bar"><i id="pbar"></i></div>
+</div>
+
+<script>
+{
+const EX=[
+// ---------- BEWEGT ----------
+{id:'schulter',t:'Schulter- und Nackenlocker',k:'b',ort:'Am Platz',tags:['Nacken','Schultern','Kollegium'],intro:'Löst Verspannungen nach langem Sitzen und Schreiben.',steps:[['Aufrecht hinsetzen oder hinstellen. Schultern langsam nach hinten kreisen.',30],['Jetzt nach vorne kreisen – groß und langsam.',30],['Kopf langsam zur rechten Schulter neigen, ruhig atmen.',20],['Und zur linken Schulter neigen.',20],['Schultern hochziehen, kurz halten – und fallen lassen. Dreimal.',20]],tip:'Den Kopf nie in den Nacken fallen lassen, nur seitlich neigen.'},
+{id:'hampel',t:'Hampelmann-Mix',k:'b',ort:'Im Raum',tags:['Kreislauf','Wachmacher','Beine'],intro:'Bringt den Kreislauf in Schwung – ideal nach dem Mittagstief.',steps:[['Klassischer Hampelmann. Leise Variante: nur seitlich tippen statt springen.',30],['Arme nur nach vorne strecken, Beine weiter auf und zu.',30],['Ski-Hampelmann: Beine vor und zurück wechseln, Arme gegengleich.',30],['Locker ausschütteln: Arme, Beine, ganzer Körper.',20]],tip:'Alternative ohne Springen: Marschieren auf der Stelle.'},
+{id:'kreuz',t:'Überkreuz-Bewegung',k:'f',ort:'Am Platz',tags:['Koordination','Gehirn','Konzentration'],intro:'Rechte Hand zum linken Knie und umgekehrt – beide Gehirnhälften arbeiten zusammen.',steps:[['Im Stehen: rechter Ellbogen zum linken Knie, dann links zum rechten Knie. Im Takt.',40],['Schneller werden – aber sauber bleiben.',20],['Jetzt hinter dem Körper: rechte Hand zur linken Ferse und umgekehrt.',30],['Ruhig stehen, drei tiefe Atemzüge.',15]],tip:'Im Sitzen geht es auch: Knie anheben, Hand auf Gegenknie.'},
+{id:'stuhlbeuge',t:'Aufstehen ohne Hände',k:'b',ort:'Am Platz',tags:['Beine','Kraft','Rücken'],intro:'Kräftigt Beine und Po – mit dem eigenen Stuhl.',steps:[['Vorn auf den Stuhl setzen, Füße hüftbreit, Arme vor der Brust kreuzen.',10],['Ohne Hände aufstehen und langsam wieder hinsetzen. Im eigenen Tempo.',45],['Pause: im Stehen die Beine ausschütteln.',15],['Zweite Runde: unten kurz über dem Stuhl schweben, dann aufstehen.',40]],tip:'Stuhl vorher prüfen: Rollstühle mit Bremse sichern oder nicht benutzen.'},
+{id:'zahlenklatsch',t:'1-2-3-Klatschen',k:'f',ort:'Am Platz',tags:['Gehirn','Partner','Konzentration','Lachen'],intro:'Partnerspiel für den Kopf: aus Zahlen werden Bewegungen.',steps:[['Zu zweit gegenüber. Abwechselnd zählen: A sagt 1, B sagt 2, A sagt 3, B sagt 1 …',40],['Neue Regel: Statt „1“ wird geklatscht.',40],['Statt „2“ wird gestampft – Klatschen bleibt.',40],['Statt „3“ wird gesprungen oder geschnipst. Wer schafft eine Runde ohne Fehler?',40]],tip:'Fehler sind erwünscht – Lachen ist Teil der Übung.'},
+{id:'finger',t:'Fingerknoten',k:'f',ort:'Am Platz',tags:['Gehirn','Koordination','Hände'],intro:'Feinmotorik-Trick, der sofort wach macht.',steps:[['Daumen tippt nacheinander Zeige-, Mittel-, Ring- und kleinen Finger an. Beide Hände gleichzeitig.',30],['Rechte Hand beginnt beim Zeigefinger, linke beim kleinen Finger.',30],['Eine Hand zeigt „Daumen hoch“, die andere zeigt mit dem Zeigefinger. Auf Kommando wechseln.',40],['Hände ausschütteln und lockern.',10]],tip:'Langsam anfangen – das Tempo kommt von allein.'},
+{id:'acht',t:'Liegende Acht',k:'f',ort:'Am Platz',tags:['Augen','Gehirn','Konzentration'],intro:'Mit dem Daumen eine große liegende Acht in die Luft malen und mit den Augen folgen.',steps:[['Rechten Arm ausstrecken, Daumen hoch. Große liegende Acht malen, Augen folgen, Kopf bleibt still.',30],['Mit links wiederholen.',30],['Beide Hände falten, Daumen kreuzen, gemeinsam die Acht malen.',30]],tip:'Die Acht startet in der Mitte und geht zuerst nach oben links.'},
+{id:'ampel',t:'Ampellauf',k:'b',ort:'Am Platz',tags:['Kreislauf','Reaktion','Wachmacher','Lachen'],intro:'Eine Person ruft Farben – alle reagieren.',steps:[['Grün = auf der Stelle laufen. Gelb = in Zeitlupe gehen. Rot = einfrieren. Los geht’s!',60],['Neue Farbe: Blau = dreimal in die Hände klatschen.',40],['Lila = Arme hoch und strecken. Weiter mit allen Farben.',40]],tip:'Wechselt die Ansagerin: Eine Schülerin oder ein Schüler übernimmt.'},
+{id:'ohrnase',t:'Ohr-Nase-Wechsel',k:'f',ort:'Am Platz',tags:['Gehirn','Koordination','Lachen'],intro:'Klassiker gegen müde Köpfe.',steps:[['Linke Hand fasst die Nase, rechte Hand das linke Ohr.',10],['Klatschen und die Hände tauschen: rechte Hand Nase, linke Hand rechtes Ohr.',40],['Schneller werden. Wer kommt durcheinander?',30]],tip:'Erst langsam vormachen, dann gemeinsam steigern.'},
+{id:'seit',t:'Seitstrecken im Stehen',k:'b',ort:'Am Platz',tags:['Rücken','Dehnen','Kollegium'],intro:'Öffnet die Flanken und entlastet die Wirbelsäule.',steps:[['Füße hüftbreit. Rechten Arm über den Kopf strecken und nach links neigen.',25],['Andere Seite: linker Arm hoch, nach rechts neigen.',25],['Beide Arme hoch, Hände verschränken, ganz lang machen – wie beim Gähnen.',20]],tip:'Nicht nach vorne kippen, sondern nur zur Seite.'},
+{id:'waden',t:'Fersenwippe',k:'b',ort:'Am Platz',tags:['Beine','Kreislauf','Venen','Kollegium'],intro:'Aktiviert die Wadenpumpe – gut nach langem Stehen oder Sitzen.',steps:[['Hinter den Stuhl stellen, Lehne festhalten. Auf die Zehenspitzen und zurück.',40],['Nur auf einem Bein, dann wechseln.',40],['Im Sitzen: Fersen und Zehen abwechselnd heben.',20]],tip:'Langsam hoch, langsam runter – nicht hüpfen.'},
+{id:'spiegel',t:'Spiegelbild',k:'b',ort:'Am Platz',tags:['Partner','Konzentration','Koordination'],intro:'Eine Person bewegt sich langsam, die andere spiegelt.',steps:[['Zu zweit gegenüber. A führt langsame Armbewegungen aus, B spiegelt genau.',45],['Rollentausch: B führt, A spiegelt.',45],['Ohne festgelegte Führung: Wer führt gerade? Einfach weiter bewegen.',30]],tip:'Langsam ist schwerer als schnell – und schöner anzusehen.'},
+{id:'brust',t:'Brustöffner',k:'b',ort:'Am Platz',tags:['Haltung','Dehnen','Schultern','Kollegium'],intro:'Gegenbewegung zur gebeugten Handy- und Schreibhaltung.',steps:[['Hände hinter dem Rücken verschränken, Brust nach vorn schieben, Schultern zurück.',25],['Hände hinter den Kopf, Ellbogen weit öffnen, tief einatmen.',25],['Arme wie ein großes W nach hinten ziehen, Schulterblätter zusammen. Zehnmal.',30]],tip:'Ruhig weiteratmen, nicht die Luft anhalten.'},
+{id:'handgelenk',t:'Hände und Unterarme lockern',k:'b',ort:'Am Platz',tags:['Hände','Kollegium','Schreiben'],intro:'Nach Klausuren, Korrekturen und langem Tippen.',steps:[['Hände zu Fäusten ballen und weit öffnen. Zwanzigmal.',25],['Handgelenke in beide Richtungen kreisen.',20],['Arm ausstrecken, Finger sanft nach unten ziehen. Dann Seite wechseln.',30],['Hände ausschütteln wie nasse Hände.',10]],tip:'Dehnen nur bis zum leichten Ziehen, nie bis zum Schmerz.'},
+{id:'wuerfel',t:'Würfel dich fit',k:'b',ort:'Am Platz',tags:['Kreislauf','Lachen','Wachmacher','Klasse'],intro:'Jede Zahl ist eine Übung. Jemand würfelt – oder nennt eine Zahl von 1 bis 6.',steps:[['1 = 10 Hampelmänner · 2 = 10 Kniebeugen · 3 = 20 Sekunden auf der Stelle laufen · 4 = 10× Arme kreisen · 5 = 5× Aufstehen ohne Hände · 6 = Wunschübung. Erste Runde!',45],['Zweite Zahl würfeln.',45],['Dritte Zahl würfeln.',45]],tip:'Würfel oder Zufallszahl am Panel: einfach den Taschenrechner fragen.'},
+{id:'zeitlupe',t:'Zeitlupen-Gehen',k:'f',ort:'Im Raum',tags:['Gleichgewicht','Achtsamkeit','Konzentration'],intro:'So langsam gehen, dass man jede Bewegung spürt.',steps:[['Im Raum oder auf der Stelle: einen Schritt in zehn Sekunden.',40],['Augen auf einen Punkt richten, Gleichgewicht halten.',30],['Stehen bleiben, auf einem Bein balancieren, dann Seite wechseln.',30]],tip:'Wenig Platz? Auf der Stelle die Füße langsam abrollen.'},
+// ---------- ENTSPANNT ----------
+{id:'box',t:'Box-Atmung 4-4-4-4',k:'e',ort:'Am Platz',tags:['Atmung','Stress','Klassenarbeit','Prüfung'],intro:'Atmen im Quadrat – beruhigt in zwei Minuten.',steps:[['Bequem sitzen, Füße auf den Boden. Vier Sekunden einatmen.',4],['Vier Sekunden halten.',4],['Vier Sekunden ausatmen.',4],['Vier Sekunden halten. Und von vorn …',4],['Einatmen.',4],['Halten.',4],['Ausatmen.',4],['Halten.',4],['Einatmen.',4],['Halten.',4],['Ausatmen.',4],['Halten.',4],['Einatmen.',4],['Halten.',4],['Ausatmen – und ganz normal weiteratmen.',10]],tip:'Wem das Halten unangenehm ist, lässt es weg und atmet nur ein und aus.'},
+{id:'bauch',t:'Bauchatmung mit Hand',k:'e',ort:'Am Platz',tags:['Atmung','Stress','Ruhe'],intro:'Spüren, wie der Atem den Bauch hebt.',steps:[['Eine Hand auf den Bauch, eine auf die Brust legen. Augen schließen oder auf den Tisch schauen.',15],['Durch die Nase einatmen – die Hand am Bauch hebt sich, die Brust bleibt ruhig.',30],['Langsam durch den Mund ausatmen, länger als das Einatmen.',30],['Weiter so atmen und dabei innerlich zählen: ein – zwei – drei … aus – zwei – drei – vier – fünf.',45]],tip:'Längeres Ausatmen aktiviert den „Ruhenerv“ Vagus.'},
+{id:'seufzer',t:'Doppelter Seufzer',k:'e',ort:'Am Platz',tags:['Atmung','Stress','Schnell','Prüfung'],intro:'Die schnellste Beruhigung: zweimal einatmen, einmal lang aus.',steps:[['Durch die Nase tief einatmen – und oben noch ein kleines Stück nachziehen.',6],['Ganz langsam durch den Mund ausatmen, wie ein langer Seufzer.',10],['Noch einmal: tief ein, kurz nachziehen …',6],['… und lang ausatmen.',10],['Ein drittes Mal – und dann normal weiteratmen.',20]],tip:'Drei Wiederholungen reichen oft schon.'},
+{id:'pmr',t:'Muskelentspannung kurz',k:'e',ort:'Am Platz',tags:['Stress','Ruhe','PMR','Kollegium'],intro:'Progressive Muskelentspannung in der Kurzform: anspannen, halten, lösen.',steps:[['Beide Hände zu Fäusten ballen, fest anspannen und halten.',7],['Loslassen. Spüren, wie die Hände warm und schwer werden.',20],['Schultern zu den Ohren ziehen und halten.',7],['Fallen lassen. Nachspüren.',20],['Gesicht zusammenkneifen: Augen, Stirn, Mund.',7],['Lösen. Kiefer locker, Zunge liegt entspannt.',20],['Füße fest in den Boden drücken, Beine anspannen.',7],['Lösen. Den ganzen Körper schwer werden lassen.',25]],tip:'Nur etwa zu 70 % anspannen – nicht verkrampfen.'},
+{id:'palming',t:'Augen-Palming',k:'e',ort:'Am Platz',tags:['Augen','Bildschirm','Ruhe','Kollegium'],intro:'Erholung für Augen nach Bildschirm, Tafel und Panel.',steps:[['Handflächen kräftig aneinander reiben, bis sie warm sind.',15],['Hände gewölbt über die geschlossenen Augen legen – ohne Druck.',40],['In die Dunkelheit schauen und ruhig atmen.',30],['Hände langsam lösen, Augen langsam öffnen.',10]],tip:'Ellbogen auf den Tisch stützen, dann bleibt der Nacken locker.'},
+{id:'ferne',t:'Blick in die Ferne (20-20-20)',k:'e',ort:'Am Platz',tags:['Augen','Bildschirm','Schnell'],intro:'Alle 20 Minuten für 20 Sekunden in etwa 6 Meter Entfernung schauen.',steps:[['Aus dem Fenster oder ans andere Ende des Raums schauen. Einen Punkt suchen.',20],['Zurück auf die eigene Hand vor dem Gesicht.',10],['Wieder in die Ferne. Fern – nah – fern im Wechsel.',30],['Fünfmal fest blinzeln, dann Augen kurz schließen.',10]],tip:'Gute Routine für Bildschirmarbeit im Unterricht.'},
+{id:'sinne',t:'5-4-3-2-1 Sinne',k:'e',ort:'Am Platz',tags:['Achtsamkeit','Stress','Prüfung','Ankommen'],intro:'Holt die Gedanken zurück in den Raum – hilft bei Aufregung.',steps:[['Nenne in Gedanken 5 Dinge, die du siehst.',25],['4 Dinge, die du spürst: Stuhl, Füße, Kleidung …',25],['3 Dinge, die du hörst.',25],['2 Dinge, die du riechst.',20],['1 Sache, die du schmeckst – oder einen guten Gedanken für heute.',20]],tip:'Jeder macht es für sich – niemand muss etwas laut sagen.'},
+{id:'scan',t:'Kurzer Körper-Scan',k:'e',ort:'Am Platz',tags:['Achtsamkeit','Ruhe','Stress'],intro:'Aufmerksamkeit wandert durch den Körper – von den Füßen bis zum Kopf.',steps:[['Bequem sitzen, Augen schließen oder Blick senken. Spüre deine Füße auf dem Boden.',25],['Wandere zu den Beinen und zum Po auf dem Stuhl. Wie fühlt es sich an?',25],['Bauch und Rücken: Der Atem hebt und senkt den Bauch.',25],['Schultern, Arme, Hände. Darf etwas lockerer werden?',25],['Gesicht: Stirn glatt, Kiefer locker. Dann langsam die Augen öffnen.',25]],tip:'Ruhig gesprochen vorlesen – Pausen zwischen den Sätzen lassen.'},
+{id:'ruheort',t:'Fantasiereise: Mein Ruheort',k:'e',ort:'Am Platz',tags:['Fantasiereise','Ruhe','Stress','Achtsamkeit'],intro:'Eine kurze Reise im Kopf an einen Ort, an dem es dir gut geht.',steps:[['Mach es dir bequem. Schließe die Augen, wenn du magst. Atme ein paarmal tief aus.',20],['Stell dir einen Ort vor, an dem du dich sicher fühlst – echt oder ausgedacht.',30],['Was siehst du dort? Welche Farben, welches Licht?',30],['Was hörst du? Wie riecht es? Ist es warm oder kühl?',30],['Nimm ein Gefühl von diesem Ort mit. Du kannst jederzeit zurückkommen.',20],['Bewege Finger und Füße, strecke dich und öffne langsam die Augen.',15]],tip:'Langsam und leise vorlesen; Licht dimmen hilft.'},
+{id:'katze',t:'Strecken und Gähnen',k:'e',ort:'Am Platz',tags:['Dehnen','Ruhe','Wachmacher','Rücken'],intro:'Wie eine Katze nach dem Schlafen – dehnen und lösen.',steps:[['Arme weit nach oben strecken, Finger spreizen, ruhig gähnen dürfen.',20],['Im Sitzen Rücken rund machen, Kinn zur Brust – dann aufrichten und Brust öffnen. Im Atemrhythmus.',40],['Oberkörper sanft nach rechts und links drehen, Hände an die Stuhllehne.',30]],tip:'Gähnen ist ausdrücklich erlaubt!'},
+{id:'klopf',t:'Klopfmassage',k:'e',ort:'Am Platz',tags:['Wachmacher','Durchblutung','Ruhe'],intro:'Mit lockeren Händen den eigenen Körper abklopfen.',steps:[['Mit der rechten Hand den linken Arm abklopfen: innen hoch, außen runter.',25],['Seite wechseln.',25],['Schultern und Brust sanft abklopfen.',20],['Oberschenkel klopfen, dann mit den Händen über die Arme streichen.',20]],tip:'Locker aus dem Handgelenk – angenehm, nicht hart.'},
+{id:'kiefer',t:'Kiefer und Gesicht lösen',k:'e',ort:'Am Platz',tags:['Stress','Gesicht','Kollegium'],intro:'Stress sitzt oft im Kiefer – hier wird er gelöst.',steps:[['Mit den Fingerspitzen kleine Kreise auf die Kaumuskeln vor den Ohren massieren.',30],['Mund leicht öffnen, Unterkiefer locker hängen lassen.',15],['Stirn mit den Fingern sanft glatt streichen, von der Mitte nach außen.',20],['Einmal breit lächeln – und entspannen.',10]],tip:'Gut auch vor dem Sprechen oder Präsentieren.'},
+{id:'stille',t:'Stille-Minute',k:'f',ort:'Am Platz',tags:['Achtsamkeit','Ankommen','Ruhe','Konzentration'],intro:'Eine Minute gemeinsam still sein und genau hinhören.',steps:[['Alle werden ganz still. Augen schließen oder auf den Tisch schauen.',5],['Zähle in Gedanken, wie viele verschiedene Geräusche du hörst.',60],['Wer mag, nennt ein Geräusch, das ihn überrascht hat.',25]],tip:'Super als Start nach der großen Pause.'},
+{id:'rueckenschrift',t:'Rückenschreiben',k:'e',ort:'Am Platz',tags:['Partner','Lachen','Ruhe','Konzentration'],intro:'Mit dem Finger ein Wort auf den Rücken schreiben – die andere Person rät.',steps:[['Nur mit Einverständnis! A dreht sich um, B schreibt mit dem Finger groß einen Buchstaben auf den Rücken.',40],['A rät. Dann kurze Wörter schreiben.',40],['Rollentausch.',60]],tip:'Alternative ohne Berührung: Buchstaben in die eigene Handfläche schreiben lassen.'},
+{id:'hand',t:'Hand aufs Herz',k:'e',ort:'Am Platz',tags:['Atmung','Prüfung','Stress','Schnell'],intro:'Kurzes Beruhigungsritual direkt vor Klassenarbeit oder Referat.',steps:[['Eine Hand flach auf die Brust legen. Wärme spüren.',15],['Langsam einatmen und beim Ausatmen innerlich sagen: „Ich schaffe das.“',30],['Noch zwei Atemzüge – dann Augen öffnen und loslegen.',15]],tip:'Kann jede und jeder ganz unauffällig machen.'},
+{id:'kopfdreher',t:'Kopfdreher',k:'b',ort:'Am Platz',tags:['Nacken','Kollegium','Schnell'],intro:'Sanfte Rotation für Hals und Nacken.',steps:[['Aufrecht sitzen. Kopf langsam nach rechts drehen, über die Schulter schauen. Ausatmen.',20],['Zur Mitte, einatmen. Dann nach links drehen.',20],['Im Wechsel weiter, ruhig und langsam.',30],['Kinn sanft zur Brust, Nacken lang machen, halten.',15]],tip:'Nur so weit drehen, wie es angenehm ist.'},
+{id:'tischliegestuetz',t:'Pult-Liegestütz',k:'b',ort:'Im Raum',tags:['Kraft','Arme','Wachmacher'],intro:'Liegestütz schräg an einem stabilen Tisch oder an der Wand.',steps:[['Hände schulterbreit auf einen stabilen Tisch oder an die Wand. Füße zurück, Körper gerade.',10],['Arme beugen und strecken – zehnmal im eigenen Tempo.',35],['Kurz ausschütteln.',15],['Zweite Runde.',35]],tip:'Nur an Tischen, die nicht kippen oder wegrutschen – Wand geht immer.'},
+{id:'knieklatsch',t:'Knieheben mit Klatschen',k:'b',ort:'Am Platz',tags:['Kreislauf','Koordination','Wachmacher'],intro:'Knie hoch, unter dem Knie klatschen.',steps:[['Im Stehen abwechselnd das Knie heben und darunter in die Hände klatschen.',40],['Doppelt: zweimal rechts, zweimal links.',30],['Tempo steigern, dann langsam auslaufen.',30]],tip:'Wer sitzen bleibt: Knie im Sitzen heben und auf den Oberschenkel klatschen.'},
+{id:'balance',t:'Balance-Challenge',k:'f',ort:'Am Platz',tags:['Gleichgewicht','Konzentration','Klasse'],intro:'Wer steht am längsten auf einem Bein?',steps:[['Auf das rechte Bein stellen, Blick auf einen festen Punkt. Halten.',30],['Linkes Bein.',30],['Schwerer: Arme verschränken und den Kopf langsam drehen.',30],['Profi-Stufe: Augen kurz schließen. Stuhl in der Nähe zum Festhalten!',20]],tip:'Neben dem Stuhl stehen, damit man sich sicher abstützen kann.'},
+{id:'boxen',t:'Schattenboxen',k:'b',ort:'Am Platz',tags:['Kreislauf','Stress','Wachmacher','Arme'],intro:'Stress rausboxen – in die Luft, mit Abstand.',steps:[['Stabile Schrittstellung, Fäuste vor dem Gesicht. Gerade Schläge nach vorn, abwechselnd.',30],['Seitliche Haken, Oberkörper dreht mit.',25],['Schläge nach oben, dabei leicht in die Knie gehen.',25],['Arme ausschütteln, tief durchatmen.',15]],tip:'Armlänge Abstand zu allen anderen – nur in die Luft!'},
+{id:'rhythmus',t:'Body-Percussion',k:'b',ort:'Am Platz',tags:['Rhythmus','Klasse','Koordination','Lachen'],intro:'Die Klasse wird zur Band: Stampfen, Klatschen, Schnipsen.',steps:[['Grundrhythmus: Stampf – Stampf – Klatsch. Alle gemeinsam.',30],['Dazu Oberschenkel-Patschen: Patsch – Patsch – Stampf – Klatsch.',30],['Halbe Klasse spielt Rhythmus A, andere Hälfte Rhythmus B gleichzeitig.',40],['Gemeinsam lauter werden – und auf ein Zeichen schlagartig still.',15]],tip:'Eine Person gibt den Takt vor, gerne aus der Klasse.'},
+{id:'stehauf',t:'Steh auf, wenn …',k:'b',ort:'Am Platz',tags:['Klasse','Kennenlernen','Lachen','Kreislauf'],intro:'Aussagen vorlesen – wer zustimmt, steht auf und setzt sich wieder.',steps:[['Steh auf, wenn du heute schon Kaffee oder Tee getrunken hast. … wenn du mit dem Rad gekommen bist. … wenn du ein Haustier hast.',40],['Steh auf, wenn du am Wochenende ausgeschlafen hast. … wenn du gern kochst. … wenn du schon mal im Ausland warst.',40],['Eigene Aussagen aus der Klasse sammeln und weitermachen.',40]],tip:'Keine persönlichen oder unangenehmen Fragen – leicht und positiv bleiben.'},
+{id:'buchstaben',t:'Körper-Buchstaben',k:'f',ort:'Im Raum',tags:['Kreativ','Klasse','Lachen','Gehirn'],intro:'Mit dem Körper Buchstaben formen – allein oder in Gruppen.',steps:[['Jede Person formt ein Y, dann ein T, dann ein X mit dem Körper.',30],['Zu dritt: Formt gemeinsam die Buchstaben J, D, B, K.',60],['Die Klasse rät: Eine Gruppe stellt ein kurzes Wort dar.',60]],tip:'Passt gut als Wiederholung von Fachbegriffen.'},
+{id:'butterfly',t:'Schmetterlings-Umarmung',k:'e',ort:'Am Platz',tags:['Stress','Prüfung','Ruhe','Atmung'],intro:'Arme kreuzen und abwechselnd sanft auf die Schultern tippen.',steps:[['Arme vor der Brust kreuzen, Hände liegen unter den Schlüsselbeinen.',10],['Abwechselnd links – rechts sanft tippen, langsam wie ein Herzschlag.',45],['Dabei langsam aus- und einatmen.',30],['Hände ablegen, kurz nachspüren.',15]],tip:'Wirkt beruhigend bei Aufregung und lässt sich unauffällig machen.'},
+{id:'zaehlen',t:'Atemzüge zählen',k:'f',ort:'Am Platz',tags:['Atmung','Konzentration','Ankommen','Achtsamkeit'],intro:'Einfach zählen – jeder Ausatem ist eine Zahl.',steps:[['Augen schließen oder Blick senken. Beim Ausatmen innerlich „eins“ zählen.',15],['Weiter bis zehn. Wer sich verzählt, beginnt bei eins – das ist normal.',60],['Noch eine Runde bis zehn – dann Augen öffnen.',45]],tip:'Gut vor Stillarbeit oder Tests.'},
+{id:'summen',t:'Bienen-Summen',k:'e',ort:'Am Platz',tags:['Atmung','Stress','Ruhe'],intro:'Beim Ausatmen leise summen – die Vibration beruhigt.',steps:[['Tief durch die Nase einatmen.',5],['Mit geschlossenem Mund leise „mmmm“ summen, bis die Luft aus ist.',10],['Wiederholen: einatmen …',5],['… und summen.',10],['Noch dreimal im eigenen Tempo, dann still nachspüren.',40]],tip:'Wer mag, legt die Finger leicht auf die Ohren.'},
+{id:'dankbar',t:'Drei gute Dinge',k:'e',ort:'Am Platz',tags:['Achtsamkeit','Stimmung','Ankommen','Kollegium'],intro:'Den Blick auf das richten, was heute gut lief.',steps:[['Denke an etwas, das heute schon gut war – egal wie klein.',30],['Ein zweites gutes Ding. Wer hat dazu beigetragen?',30],['Ein drittes: Worauf freust du dich heute noch?',30],['Wer mag, schreibt eines davon auf oder teilt es mit der Nachbarin.',30]],tip:'Niemand muss etwas sagen – innerlich reicht.'},
+{id:'handmassage',t:'Handmassage',k:'e',ort:'Am Platz',tags:['Hände','Ruhe','Kollegium','Schreiben'],intro:'Selbstmassage für Hände, die viel schreiben und tippen.',steps:[['Mit dem Daumen kreisend die Handfläche der anderen Hand massieren.',30],['Jeden Finger von der Wurzel bis zur Spitze ausstreichen.',30],['Seite wechseln: Handfläche massieren.',30],['Finger ausstreichen, dann beide Hände ruhig auf die Oberschenkel legen.',30]],tip:'Mit etwas Handcreme besonders angenehm.'},
+{id:'rueckenroll',t:'Wirbel für Wirbel',k:'e',ort:'Am Platz',tags:['Rücken','Dehnen','Ruhe'],intro:'Im Sitzen langsam nach vorn abrollen und wieder aufrichten.',steps:[['Vorn auf den Stuhl setzen, Füße breit. Kinn zur Brust sinken lassen.',10],['Langsam Wirbel für Wirbel nach vorn rollen, Arme hängen lassen.',20],['Unten ein paar Atemzüge hängen bleiben.',20],['Ganz langsam aufrollen, der Kopf kommt zuletzt.',20],['Noch einmal wiederholen.',50]],tip:'Langsam aufrichten – bei Schwindel kurz sitzen bleiben.'},
+{id:'rueckwaerts',t:'Rückwärts-Rechnen',k:'f',ort:'Am Platz',tags:['Konzentration','Gehirn','Mathe','Schnell'],intro:'Kopfrechnen im Stehen: Von 100 in Schritten rückwärts.',steps:[['Alle stehen auf. Gemeinsam von 100 in Dreierschritten rückwärts zählen: 100, 97, 94 …',40],['Schwerer: in Siebenerschritten ab 100. Wer sich verrechnet, setzt sich kurz – und steht beim nächsten Durchgang wieder auf.',50],['Reihum durch die Klasse: Jede Person sagt die nächste Zahl.',40]],tip:'Tempo anpassen – Genauigkeit vor Geschwindigkeit.'},
+{id:'kim',t:'Kim-Spiel',k:'f',ort:'Am Platz',tags:['Gedächtnis','Konzentration','Klasse'],intro:'Gegenstände merken, abdecken, aufzählen.',steps:[['Die Lehrkraft legt 8–10 Gegenstände sichtbar aufs Pult (Stift, Schlüssel, Kreide …). Alle schauen genau hin.',30],['Gegenstände abdecken. Jede Person schreibt auf, was sie behalten hat.',45],['Aufdecken und vergleichen. Variante: Ein Gegenstand fehlt – welcher?',35]],tip:'Auch digital: zehn Begriffe kurz am Panel zeigen, dann ausblenden.'},
+{id:'abc',t:'ABC zum Thema',k:'f',ort:'Am Platz',tags:['Konzentration','Gehirn','Wiederholung','Klasse'],intro:'Zu jedem Buchstaben ein Begriff aus dem aktuellen Fach.',steps:[['Thema nennen, z. B. „Prozentrechnung“ oder „Ausbildung“. Reihum ein Begriff pro Buchstabe: A …, B …, C …',60],['Wer nicht weiterweiß, sagt „weiter“ – die nächste Person hilft.',45],['Letzte Runde: rückwärts von Z nach A, so weit es geht.',30]],tip:'Ideal als Wiederholung am Stundenende.'},
+{id:'luftschrift',t:'Luftschrift',k:'f',ort:'Am Platz',tags:['Koordination','Gehirn','Konzentration'],intro:'Mit Körperteilen Wörter in die Luft schreiben.',steps:[['Den eigenen Vornamen mit dem Zeigefinger groß in die Luft schreiben.',20],['Jetzt mit dem Ellbogen. Dann mit der Nase – ganz klein.',30],['Profi: mit dem Fuß im Sitzen ein Wort, das die Nachbarin errät.',40]],tip:'Schreibrichtung und Größe wechseln hält wach.'}
+];
+const PROGS=[
+{n:'3-Minuten-Wachmacher',d:'Nach dem Mittagstief: Kreislauf an, Kopf wach.',ids:['hampel','kreuz','ohrnase']},
+{n:'Kopf frei für Mathe',d:'Konzentration hochfahren vor Rechenphasen.',ids:['rueckwaerts','acht','zaehlen']},
+{n:'Vor der Klassenarbeit',d:'Aufregung runter, Fokus hoch – ruhig und im Sitzen.',ids:['seufzer','sinne','hand']},
+{n:'Kollegium nach der Konferenz',d:'Nacken, Hände, Augen – für lange Sitz-Tage.',ids:['schulter','handgelenk','palming']},
+{n:'Ankommen nach der Pause',d:'Vom Schulhof in den Unterricht: still werden, ausrichten.',ids:['stille','bauch','brust']},
+{n:'Lach-Pause für die Klasse',d:'Teamgefühl mit Partnerspielen.',ids:['zahlenklatsch','ampel','spiegel']},
+{n:'Entspannt in den Feierabend',d:'Längere Ruhe-Pause: Körper lösen, Kopf frei.',ids:['pmr','scan','ruheort']}
+];
+const LINKS=[
+['v','Techniker Krankenkasse','Bewegte Pause – 3 Mitmach-Videos','https://www.tk.de/techniker/gesundheit-foerdern/stress-entspannung/balance-im-job/bewegte-pause-2103828','Pause für einen freien Kopf, für den Stoffwechsel und für lockere Muskeln.'],
+['v','Techniker Krankenkasse','8-Minuten-Workout mit Fabian Hambüchen','https://www.tk.de/techniker/gesundheit-foerdern/stress-entspannung/balance-im-job/8-minuten-workout-fuers-buero-2009264','Acht Übungen in acht Minuten für Vielsitzer, plus Textanleitungen für Nacken und Schultern.'],
+['v','Techniker Krankenkasse','Mobility-Challenge','https://www.tk.de/techniker/gesundheit-foerdern/sport-und-bewegung/basics/mobility-challenge-fuer-das-buero-2031568','Sechs Tage Beweglichkeitsübungen per Video – gut als Klassen- oder Kollegiumschallenge.'],
+['v','AOK Rheinland/Hamburg','Videoreihe Bewegte Pause','https://www.aok.de/fk/rh/medien-und-seminare/videoreihe-bewegte-pause/','Fünf Videos ohne Hilfsmittel: Nacken, Schultern, oberer und unterer Rücken.'],
+['v','KKH','Bewegte (Mittags-)Pause mit Dieter Baumann','https://www.kkh.de/laufen/bewegte-pause','Kurze Videos des Olympiasiegers – Übungen für Herz, Kreislauf und gegen Verspannungen.'],
+['v','KKH','Übungen für den Arbeitsplatz','https://www.kkh.de/leistungen/praevention-vorsorge/gesundheitsfoerderung-setting/gesund-arbeitsplatz','Videos zum Aufwärmen, für Schultern und Kreislauf – mit Warm-up und Cool-down.'],
+['v','DAK-Gesundheit','FitnessPause zum Mitmachen','https://www.dak.de/dak/mitarbeitergesundheit/fitnesspause-2115528.html','Kurze Übungen im Sitzen oder Stehen gegen Verspannungen und zur Kräftigung.'],
+['v','DAK-Gesundheit','FitnessPause: Entspannung','https://www.dak.de/arbeitgeber-portal/mitarbeitergesundheit/bgm-angebote-zum-mitmachen/fitnesspause-uebungen-zur-entspannung_52956','Entspannungsübungen aus dem Gesundheitsmanagement der DAK.'],
+['a','BARMER','Rückenübungen fürs Büro','https://www.barmer.de/gesundheit-verstehen/rueckengesundheit/rueckenuebungen-buero-1055838','Fünf Übungen ohne Geräte für den Arbeitsplatz.'],
+['a','BARMER','Entspannungsmethoden im Überblick','https://www.barmer.de/gesundheit-verstehen/stress/entspannungsmethoden-3524','Atmung, Meditation, Yoga – mit Anleitungen.'],
+['a','IKK classic','„Gönn dir eine Pause!“ (PDF für Azubis)','https://www.ikk-classic.de/assets/426/13426_ikkc_web_pdf.pdf','Handout aus #missionmacher: aktive Mittagspause und Erholung.'],
+['a','IKK classic','„Fit durch die Ausbildung“ (PDF für Azubis)','https://www.ikk-classic.de/assets/413/13413_ikkc_web_pdf.pdf','Alltagsübungen für junge Erwachsene in der Ausbildung.'],
+['a','Bosch BKK','Bewegte Pause (PDF)','https://bosch-bkk.de/media/downloads/leistungen_a_z/gesundheits_tipps/bewegte_pause.pdf','Dehn- und Mobilisationsübungen am Schreibtisch zum Ausdrucken.'],
+['a','berufsbildung.nrw','GigS-Übungssammlung (PDF)','https://www.berufsbildung.nrw.de/cms/upload/_download/gigs/gigs-uebungssammlung.pdf','40 erprobte Bewegungs- und Entspannungsübungen für Berufskollegs, mit Dauer und Ort.'],
+['a','Unfallkasse NRW','Entspannung in der Schule (PDF)','https://schulentwicklung.nrw.de/q/upload/Inklusion/Progressive_Muskelentspannung_Schule.pdf','Entspannungstechniken auch für berufsbildende Schulen, mit Anleitungen.'],
+['a','BASPO „schule bewegt“','Bewegungspausen Oberstufe/Erwachsene (PDF)','https://assets01.sdd1.ch/assets/lbwp-cdn/mobilesport/files/1620058593/bewegungspause_oe_d_screen.pdf','Übungskarten mit Schwierigkeitsstufen, passend für ältere Jugendliche.'],
+['a','ISB Bayern','Rhythmisierung durch Bewegungspausen (PDF)','https://www.ganztag.isb.bayern.de/fileadmin/user_upload/ganztag/Handreichungen_und_Broschueren_neu/ISB_Rhythmisierung_durch_Bewegungspausen_A5.pdf','Würfel-Übungen, Mini-Max-Workout und Sicherheitshinweise.'],
+['p','fit4future · DAK-Gesundheit','fit4future Teens – Schulportal','https://teens.fit-4-future.de/','Anmeldung mit unserer Schul-ID J7143, Inhalte zu Stress, Bewegung und Ernährung.'],
+['p','AOK Rheinland/Hamburg','Workshop „Bewegungspausen“ + Fächer','https://www.aok.de/mk/rh/gesund-lernen/bewegung/bewegungspausen/','Für Lehrkräfte Sek I/II: Workshop an der Schule oder online, kostenloser Übungsfächer.'],
+['p','IKK classic','#missionmacher für Berufsschulen','https://www.ikk-classic.de/missionmacher','Präventionsprogramm für Azubis und Lehrkräfte mit Basispaket und Wahlmodulen.'],
+['p','IKK classic','#lassbewusstmachen','https://www.ikk-classic.de/lassbewusstmachen','Programm zu Social Media, Stress und Achtsamkeit für Schülerinnen und Schüler.'],
+['p','Unfallkasse NRW','Angebote gute gesunde Schule (PDF)','https://www.unfallkasse-nrw.de/fileadmin/server/download/Faltblaetter/Angebote_gesunde_Schulentwicklung.pdf','Kostenfreie Medien und Präventionsangebote für Schulen in NRW.'],
+['p','DGUV','Lernen und Gesundheit – Schulportal','https://www.dguv-lug.de/','Kostenlose Unterrichtsmaterialien auch für berufsbildende Schulen.'],
+['p','berufsbildung.nrw','GigS-Starterpaket (PDF)','https://www.berufsbildung.nrw.de/cms/upload/_download/gigs/gigs-starterpaket.pdf','Checkliste, wie Bewegungs- und Entlastungspausen fest in den Unterricht kommen.'],
+['p','Edumaps NRW','Unsere Edumap (Login nötig)','https://nrw.edumaps.de/199598/58980/vmy31er96xoe','Die Sammlung der Schule auf Edumaps – Anmeldung über den Schul-Account.']
+];
+const LG={v:'Videos zum Mitmachen',a:'Anleitungen zum Lesen & Ausdrucken',p:'Programme & Partner für die Schule'};
+const KL={b:'Bewegt',e:'Entspannt',f:'Fokussiert'},KC={b:'m',e:'e',f:'f'},KW={b:'bewegung aktiv',e:'entspannung ruhig',f:'fokus konzentration gehirn denken'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');
+const total=e=>e.steps.reduce((a,s)=>a+s[1],0);
+const fmt=sec=>{const m=Math.round(sec/60*2)/2;return (m<1?'< 1':String(m).replace('.',','))+' Min.'};
+EX.forEach(e=>{e.sec=total(e);e.hay=norm([e.t,e.intro,e.tip,e.ort,KL[e.k].toLowerCase()+' '+KW[e.k],...e.tags,...e.steps.map(s=>s[0])].join(' '))});
+
+/* ---------- Filter ---------- */
+const F={q:'',k:'',tag:'',dur:'',ort:'',rate:''};
+const tagCount={};EX.forEach(e=>e.tags.forEach(t=>tagCount[t]=(tagCount[t]||0)+1));
+const TOP=Object.keys(tagCount).sort((a,b)=>tagCount[b]-tagCount[a]).slice(0,10);
+const GROUPS=[['k','Art',[['','Alle'],['b','Bewegt'],['e','Entspannt'],['f','Fokussiert']]],['dur','Dauer',[['','Alle'],['2','bis 2 Min.'],['4','bis 4 Min.']]],['ort','Ort',[['','Alle'],['Am Platz','Am Platz'],['Im Raum','Im Raum']]],['rate','Bewertung',[['','Alle'],['3','ab 3 ★'],['4','ab 4 ★'],['top','Beste zuerst']]],['tag','Fokus',[['','Alle'],...TOP.map(t=>[t,t])]]];
+function drawFilters(){
+  $('#filters').innerHTML=GROUPS.map(([key,label,opts])=>`<div class="fg${key==='tag'?' wide':''}" role="group" aria-label="${esc(label)}"><span>${esc(label)}</span><div>${opts.map(([v,l])=>`<button class="chip" type="button" data-f="${key}" data-v="${esc(v)}" aria-pressed="${F[key]===v}">${esc(l)}</button>`).join('')}</div></div>`).join('');
+}
+function list(){
+  const q=norm(F.q.trim()).split(/\s+/).filter(Boolean);
+  return EX.filter(e=>(!F.k||e.k===F.k)&&(!F.tag||e.tags.includes(F.tag))&&(!F.ort||e.ort===F.ort)&&(!F.dur||e.sec<=+F.dur*60)&&q.every(w=>e.hay.includes(w))&&(F.rate!=='3'&&F.rate!=='4'||((stat(e.id)||{avg:0}).avg>=+F.rate)));
+}
+function draw(){
+  let L=list();
+  if(F.rate==='top')L=L.slice().sort((a,b)=>{const x=stat(a.id),y=stat(b.id);return (y?y.avg:-1)-(x?x.avg:-1)||(y?y.n:0)-(x?x.n:0)});
+  $('#count').textContent=L.length===EX.length?`${EX.length} Übungen`:`${L.length} von ${EX.length} Übungen`;
+  $('#grid').innerHTML=L.length?L.map(e=>`<article class="card ${KC[e.k]}"><div class="ctop"><span class="pill">${KL[e.k]}</span><span class="min">${fmt(e.sec)} · ${esc(e.ort)}</span></div><h3>${esc(e.t)}</h3>${rtHtml(e.id)}<p>${esc(e.intro)}</p><div class="tags">${e.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div><button class="go" type="button" data-go="${e.id}">Starten</button></article>`).join(''):`<div class="empty">Keine Übung gefunden. Andere Suchwörter probieren oder <button class="chip" style="color:inherit;border-color:currentColor" type="button" id="reset2">Filter zurücksetzen</button></div>`;
+}
+$('#filters').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(!b)return;F[b.dataset.f]=b.dataset.v;drawFilters();draw()});
+$('#q').addEventListener('input',ev=>{F.q=ev.target.value;draw();drawLinks()});
+function reset(){Object.assign(F,{q:'',k:'',tag:'',dur:'',ort:'',rate:''});$('#q').value='';drawFilters();draw();drawLinks()}
+$('#reset').addEventListener('click',reset);
+$('#grid').addEventListener('click',ev=>{if(ev.target.id==='reset2')return reset();const b=ev.target.closest('[data-go]');if(b)play([EX.find(e=>e.id===b.dataset.go)],null)});
+$('#rnd').addEventListener('click',()=>{const L=list();const pool=L.length?L:EX;play([pool[Math.floor(Math.random()*pool.length)]],null)});
+$('#progs').innerHTML=PROGS.map((p,i)=>{const ex=p.ids.map(id=>EX.find(e=>e.id===id));const s=ex.reduce((a,e)=>a+e.sec,0);return `<div class="prog"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><p><strong>${fmt(s)}</strong> · ${ex.map(e=>esc(e.t)).join(' → ')}</p><button type="button" data-p="${i}">Programm starten</button></div>`}).join('');
+$('#progs').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(!b)return;const p=PROGS[+b.dataset.p];play(p.ids.map(id=>EX.find(e=>e.id===id)),p.n)});
+function drawLinks(){const q=norm(F.q.trim()).split(/\s+/).filter(Boolean);const L=LINKS.filter(l=>q.every(w=>norm(l.join(' ')).includes(w)));
+  $('#links').innerHTML=Object.keys(LG).map(g=>{const r=L.filter(l=>l[0]===g);return r.length?`<h3 class="lg">${esc(LG[g])} <span>${r.length}</span></h3><div class="links">${r.map(([,o,t,u,d])=>`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener"><small>${esc(o)}</small><strong>${esc(t)} ↗</strong><span>${esc(d)}</span></a>`).join('')}</div>`:''}).join('')||'<p class="empty">Kein passender Link zu dieser Suche.</p>'}
+$('#copyid').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText('J7143');ev.target.textContent='Kopiert ✓'}catch(e){ev.target.textContent='Bitte abschreiben: J7143'}setTimeout(()=>ev.target.textContent='ID kopieren',2500)});
+
+/* ---------- Bewertungen ---------- */
+/* Wöchentlich automatisch aktualisiert aus dem Google-Formular – nur die Zeile zwischen den Markern ändern */
+/*BASE-START*/const BASE={},BASE_USE={},BASE_DATE='';/*BASE-END*/
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSe4kcaP0zN1L5LXmKks-CW4tIlAmyTOXjMJZu9XpvUg6NR2-Q/viewform';
+const RT={pend:{},use:{}};
+try{const o=JSON.parse(localStorage.getItem('pz-use')||'{}');if(o&&typeof o==='object')RT.use=o}catch(e){}
+const okU=v=>Array.isArray(v)&&v.length===2&&Number.isInteger(+v[0])&&Number.isInteger(+v[1])&&+v[0]>=0&&+v[1]>=0&&+v[0]<100000&&+v[1]<100000;
+for(const k in RT.use)if(!okU(RT.use[k])||!EX.some(e=>e.id===k))delete RT.use[k];
+try{const o=JSON.parse(localStorage.getItem('pz-pending')||'{}');if(o&&typeof o==='object')RT.pend=o}catch(e){}
+const okT=v=>Array.isArray(v)&&v.length===2&&Number.isFinite(+v[0])&&Number.isFinite(+v[1])&&+v[1]>0&&+v[1]<100000&&+v[0]>=+v[1]&&+v[0]<=5*+v[1];
+for(const k in RT.pend)if(!okT(RT.pend[k])||!EX.some(e=>e.id===k))delete RT.pend[k];
+function stat(id){let s=0,c=0;[BASE,RT.pend].forEach(t=>{const v=t&&t[id];if(okT(v)){s+=+v[0];c+=+v[1]}});return c?{avg:s/c,n:c}:null}
+function rtHtml(id){const r=stat(id);if(!r)return '<div class="rt"><i>Noch nicht bewertet</i></div>';const f=Math.round(r.avg);return `<div class="rt" aria-label="Durchschnitt ${r.avg.toFixed(1)} von 5"><b>${'★'.repeat(f)}${'☆'.repeat(5-f)}</b>${r.avg.toFixed(1).replace('.',',')} <i>(${r.n} ${r.n===1?'Stimme':'Stimmen'})</i></div>`}
+function savePend(){try{localStorage.setItem('pz-pending',JSON.stringify(RT.pend))}catch(e){}}
+function saveUse(){try{localStorage.setItem('pz-use',JSON.stringify(RT.use))}catch(e){}}
+function useMark(id,i){const o=okU(RT.use[id])?RT.use[id]:[0,0];o[i]=+o[i]+1;RT.use[id]=[+o[0],+o[1]];saveUse();drawSend();drawStats()}
+function pendInfo(){let n=0,s=0,u=0;const parts=[],up=[];for(const k in RT.pend){const v=RT.pend[k];n+=+v[1];s+=+v[0];parts.push(k+'='+v[1]+':'+v[0])}for(const k in RT.use){const v=RT.use[k];if(+v[0]||+v[1]){u+=+v[0];up.push(k+'='+v[0]+':'+v[1])}}return{n,s,u,packed:parts.join(';')+(up.length?'|N:'+up.join(';'):'')}}
+function sendUrl(){const p=pendInfo();return FORM+'?usp=pp_url&entry.2131086810='+encodeURIComponent(p.packed)+'&entry.936842164='+p.n+'&entry.931921066='+p.s}
+function vote(id,v){const o=okT(RT.pend[id])?RT.pend[id]:[0,0];RT.pend[id]=[+o[0]+v,+o[1]+1];savePend();draw();drawSend();drawStats()}
+function markSent(){RT.pend={};RT.use={};savePend();saveUse();setTimeout(()=>{draw();drawSend();drawStats()},400)}
+function drawSend(){const p=pendInfo();document.querySelectorAll('.sendbox').forEach(b=>{if(!p.n&&!p.u){b.hidden=true;return}b.hidden=false;const a=b.querySelector('a');a.href=sendUrl();const t=[];if(p.u)t.push(`${p.u} ${p.u===1?'Pause':'Pausen'}`);if(p.n)t.push(`${p.n} ${p.n===1?'Stimme':'Stimmen'}`);a.textContent=`Ergebnis senden (${t.join(' · ')})`});
+  const st=document.getElementById('basestamp');if(st)st.textContent=BASE_DATE?`Gemeinsame Bewertungen, Stand ${BASE_DATE}. Neue Stimmen kommen einmal pro Woche dazu.`:'Gemeinsame Bewertungen werden einmal pro Woche eingespielt.'}
+document.addEventListener('click',ev=>{if(ev.target.closest('.sendbox a'))markSent()});
+function useOf(id){let a=0,d=0;[BASE_USE,RT.use].forEach(t=>{const v=t&&t[id];if(okU(v)){a+=+v[0];d+=+v[1]}});return[a,d]}
+function drawStats(){const box=$('#stats');if(!box)return;let st=0,dn=0,votes=0,locU=0;const byK={b:0,e:0,f:0};const rows=EX.map(e=>{const[u,d]=useOf(e.id);st+=u;dn+=d;byK[e.k]+=u;const r=stat(e.id);votes+=r?r.n:0;return{e,u,d}});
+  for(const k in RT.use)locU+=+RT.use[k][0];
+  if(!st&&!votes){box.innerHTML='<p class="empty">Noch keine Daten. Sobald eine Klasse nach einer Pause auf „Ergebnis senden“ tippt, erscheinen hier die Zahlen.</p>';return}
+  const top=rows.filter(r=>r.u).sort((a,b)=>b.u-a.u||b.d-a.d).slice(0,6),mx=top.length?top[0].u:1,kt=Math.max(1,st);
+  const kpi=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+  box.innerHTML=`<div class="kpis">${kpi(st,'Pausen gestartet')}${kpi(dn,'bis zum Ende gemacht')}${kpi(st?Math.round(dn/st*100)+' %':'–','Abschlussquote')}${kpi(votes,'Sterne-Stimmen')}</div>
+  <div class="scols"><div><h3>Am häufigsten genutzt</h3>${top.length?top.map(r=>`<div class="srow"><span>${esc(r.e.t)}</span><div class="sbar ${KC[r.e.k]}"><i style="width:${(r.u/mx*100).toFixed(1)}%"></i></div><em>${r.u}×</em></div>`).join(''):'<p class="snote">Noch keine Nutzung gezählt.</p>'}</div>
+  <div><h3>Nach Art</h3>${['b','e','f'].map(k=>`<div class="srow"><span>${KL[k]}</span><div class="sbar ${KC[k]}"><i style="width:${(byK[k]/kt*100).toFixed(1)}%"></i></div><em>${Math.round(byK[k]/kt*100)} %</em></div>`).join('')}</div></div>
+  <p class="snote">${BASE_DATE?'Gemeinsamer Stand: '+esc(BASE_DATE)+'.':'Noch kein gemeinsamer Stand eingespielt.'}${locU?` Dazu kommen ${locU} noch nicht gesendete Pausen von diesem Gerät.`:''} Gezählt wird nur, was über „Ergebnis senden“ übermittelt wurde.</p>`}
+
+/* ---------- Player ---------- */
+const P={q:[],i:0,left:0,run:false,last:0,auto:true,sound:true,tm:null};
+let ac=null;
+function beep(f=880,d=.18){if(!P.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function play(exs,name){
+  P.q=[];exs.forEach(e=>e.steps.forEach((s,j)=>P.q.push({e,j,n:e.steps.length,text:s[0],sec:s[1]})));
+  P.name=name;P.st=new Set();P.dn=new Set();P.i=0;P.left=P.q[0].sec;P.run=false;
+  $('#player').classList.add('on');document.body.style.overflow='hidden';
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  show();$('#pplay').focus();
+}
+function show(){
+  const s=P.q[P.i];
+  $('#player').classList.toggle('m',s.e.k==='b');$('#player').classList.toggle('f',s.e.k==='f');
+  $('#ptitle').textContent=(P.name?P.name+' · ':'')+s.e.t;
+  $('#pstep').textContent=`Schritt ${s.j+1} von ${s.n}`+(P.name?` · Übung ${[...new Set(P.q.map(x=>x.e))].indexOf(s.e)+1} von ${new Set(P.q.map(x=>x.e)).size}`:'');
+  $('#ptext').textContent=s.text;
+  $('#ptip').textContent=s.j===s.n-1&&s.e.tip?'Tipp: '+s.e.tip:(s.j===0?s.e.intro:'');
+  showRate(s.j===s.n-1?s.e:null);
+  tick();
+}
+function tick(){
+  const s=P.q[P.i];const l=Math.max(0,Math.ceil(P.left));
+  $('#ptime').textContent=l>=60?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):l;
+  $('#parc').setAttribute('stroke-dashoffset',(326.7*(1-P.left/s.sec)).toFixed(1));
+  const done=P.q.slice(0,P.i).reduce((a,x)=>a+x.sec,0)+(s.sec-P.left),all=P.q.reduce((a,x)=>a+x.sec,0);
+  $('#pbar').style.width=(done/all*100).toFixed(1)+'%';
+  $('#pplay').textContent=P.run?'Pause':(P.left<s.sec?'Weiter':'Start');
+}
+function showRate(e){const r=$('#prate');if(!e){r.classList.remove('on');P.rateEx=null;return}if(P.rateEx!==e){P.rateEx=e;$('#pq').textContent='Wie fandet ihr „'+e.t+'“?';$('#pthanks').textContent='Tippt auf 1 bis 5 Sterne – jede Person darf einmal tippen.';$('#pstars').querySelectorAll('button').forEach(b=>{b.classList.remove('hi');b.disabled=false})}r.classList.add('on')}
+$('#pstars').addEventListener('click',ev=>{const b=ev.target.closest('[data-r]');if(!b||!P.rateEx)return;const v=+b.dataset.r;if(!P.st.has(P.rateEx)){P.st.add(P.rateEx);useMark(P.rateEx.id,0)}if(!P.dn.has(P.rateEx)){P.dn.add(P.rateEx);useMark(P.rateEx.id,1)}vote(P.rateEx.id,v);const all=[...$('#pstars').querySelectorAll('button')];all.forEach((x,i)=>{x.classList.toggle('hi',i<v);x.disabled=true});const r=stat(P.rateEx.id);$('#pthanks').textContent=`Danke! ${v} ★ gezählt · Schnitt ${r.avg.toFixed(1).replace('.',',')} aus ${r.n} ${r.n===1?'Stimme':'Stimmen'}`;setTimeout(()=>{all.forEach(x=>{x.disabled=false;x.classList.remove('hi')})},1200)});
+function loop(){
+  if(!P.run)return;const now=performance.now();P.left-=(now-P.last)/1000;P.last=now;
+  if(P.left<=0){
+    if(P.i<P.q.length-1&&P.auto&&P.q[P.i+1].j!==0){P.i++;P.left=P.q[P.i].sec;beep(880);show()}
+    else{P.left=0;P.run=false;beep(523,.5);if(P.q[P.i].j===P.q[P.i].n-1)markDone();tick();if(P.i===P.q.length-1){$('#ptext').textContent='Geschafft! Gut gemacht.';$('#ptip').textContent='Bewertet die Übung – dann geht es weiter mit dem Unterricht.'}else{$('#ptext').textContent='Übung geschafft!';$('#ptip').textContent='Kurz bewerten, dann mit „Weiter“ zur nächsten Übung.'}return}
+  }
+  tick();P.tm=requestAnimationFrame(loop);
+}
+function markStart(){const e=P.q[P.i].e;if(!P.st.has(e)){P.st.add(e);useMark(e.id,0)}}
+function markDone(){const e=P.q[P.i].e;if(P.st.has(e)&&!P.dn.has(e)){P.dn.add(e);useMark(e.id,1)}}
+function toggle(){const s=P.q[P.i];if(!P.run&&P.left<=0){if(P.i===P.q.length-1){P.i=0;P.left=P.q[0].sec;show()}else{go(1);}}P.run=!P.run;if(P.run){markStart();P.last=performance.now();if(ac&&ac.state==='suspended')ac.resume();loop()}else cancelAnimationFrame(P.tm);tick()}
+function go(d){const n=P.i+d;if(n<0||n>=P.q.length)return;if(d>0&&P.q[P.i].j===P.q[P.i].n-1)markDone();if(P.run&&P.q[n].e!==P.q[P.i].e){P.i=n;markStart();P.left=P.q[n].sec;P.last=performance.now();show();return}P.i=n;P.left=P.q[n].sec;if(P.run)P.last=performance.now();show()}
+function close(){P.run=false;cancelAnimationFrame(P.tm);$('#player').classList.remove('on');document.body.style.overflow='';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+$('#pplay').addEventListener('click',toggle);
+$('#pnext').addEventListener('click',()=>go(1));
+$('#pprev').addEventListener('click',()=>go(-1));
+$('#pclose').addEventListener('click',close);
+$('#pauto').addEventListener('click',ev=>{P.auto=!P.auto;ev.currentTarget.setAttribute('aria-pressed',P.auto)});
+$('#psound').addEventListener('click',ev=>{P.sound=!P.sound;ev.currentTarget.setAttribute('aria-pressed',P.sound)});
+if(!document.fullscreenEnabled)$('#pfs').style.display='none';
+$('#pfs').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#player').requestFullscreen()}catch(e){$('#pfs').textContent='Vollbild n. v.'}});
+document.addEventListener('keydown',ev=>{if(!$('#player').classList.contains('on'))return;if(ev.key==='Escape')close();else if(ev.key==='ArrowRight')go(1);else if(ev.key==='ArrowLeft')go(-1);else if(ev.key===' '){ev.preventDefault();toggle()}});
+
+function loadQR(){const box=$('#qr');const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{try{box.textContent='';new QRCode(box,{text:'https://teens.fit-4-future.de/',width:200,height:200,colorDark:'#002233',colorLight:'#ffffff'})}catch(e){box.textContent='QR-Code nicht verfügbar'}};s.onerror=()=>box.textContent='QR-Code nicht verfügbar';document.head.appendChild(s)}
+$('#nEx').textContent=EX.length;drawFilters();draw();drawLinks();drawSend();drawStats();loadQR();
+}
+</script>
+
+<!-- App: Service Worker + Update-Hinweis -->
+<style>
+#pzUpd{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;max-width:min(560px,calc(100vw - 32px));background:#00537c;color:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:500 18px/1.4 Barlow,system-ui,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#pzUpd[hidden]{display:none}
+#pzUpd button{min-height:52px;padding:0 18px;border-radius:12px;border:2px solid #fff;font:700 18px Barlow,system-ui,sans-serif;cursor:pointer}
+#pzUpdGo{background:#fff;color:#00537c}#pzUpdLater{background:transparent;color:#fff}
+</style>
+<div id="pzUpd" role="alert" hidden><span style="flex:1 1 220px"><strong>Neue Version da.</strong> Bewertungen auf diesem Gerät bleiben erhalten.</span><button type="button" id="pzUpdGo">Jetzt aktualisieren</button><button type="button" id="pzUpdLater">Später</button></div>
+<script>
+(function(){
+  if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
+  const bar=document.getElementById('pzUpd');let waiting=null,reloading=false;
+  const offer=w=>{waiting=w;bar.hidden=false};
+  document.getElementById('pzUpdGo').addEventListener('click',()=>{if(!waiting){location.reload();return}waiting.postMessage('SKIP_WAITING');setTimeout(()=>{if(!reloading)location.reload()},4000)});
+  document.getElementById('pzUpdLater').addEventListener('click',()=>{bar.hidden=true;setTimeout(()=>{if(waiting)bar.hidden=false},30*60*1000)});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!waiting)return;reloading=true;location.reload()});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)offer(nw)})});
+    const check=()=>reg.update().catch(()=>{});
+    setInterval(check,60*60*1000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  }).catch(()=>{});
+})();
+</script>
+</body>
+</html>

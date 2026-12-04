@@ -1,0 +1,18 @@
+{
+  "name": "Pausenzeit JDBK – Bewegte & entspannte Pause",
+  "short_name": "Pausenzeit",
+  "description": "Kurze bewegte und entspannte Pausen für Klassen und Kollegium am Joseph-DuMont-Berufskolleg Köln – fürs Touchpanel gebaut.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f8fa",
+  "theme_color": "#00537c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
