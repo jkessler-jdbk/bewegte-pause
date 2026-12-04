@@ -142,7 +142,45 @@ footer{color:var(--mute);font-size:14px}
 @media(max-width:760px){.pmain{grid-template-columns:1fr;justify-items:center;text-align:center}.stars{justify-content:center}.ptip{margin-inline:auto}.f4f .wrap{grid-template-columns:1fr}}
 @media(max-width:600px){.fg{grid-template-columns:1fr;gap:6px}.fg span{line-height:1.3;font-size:15px}.chip{min-height:40px;padding:0 13px;font-size:15px}.pmain{padding:8px 0;gap:14px}.ring{width:min(46vw,190px)}.ptext{font-size:clamp(22px,6.5vw,30px)}.ptip{font-size:16px;margin-top:10px}.ptop h3{font-size:18px;width:100%}.ptop .r{flex-wrap:nowrap;gap:6px}.ptop .pb{min-height:44px;min-width:44px;padding:0 10px;font-size:14px}.pbot{gap:8px;position:sticky;bottom:0}.pbot .pb{min-height:60px;font-size:16px;white-space:nowrap}}
 @media(max-height:560px){.ring{width:150px}.pbot .pb{min-height:52px}}
-@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+/* Präsentation */
+.whybox{display:grid;grid-template-columns:minmax(0,1.5fr) auto;gap:18px 28px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.5vw,28px)}
+.whybox p{margin:0;color:var(--mute)}
+#deck{position:fixed;inset:0;height:100vh;height:100dvh;z-index:25;display:none;flex-direction:column;background:#002233;color:#fff;padding:max(16px,2.5vw);padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+#deck.on{display:flex}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dtop>span{font-weight:700;opacity:.75;font-size:16px}
+.dtop .r{display:flex;gap:8px;flex-wrap:wrap}
+.dstage{flex:1;display:flex;align-items:center;padding:clamp(12px,3vw,40px) 0}
+.slide{max-width:1200px;margin:0 auto;width:100%;animation:sin .35s ease}
+@keyframes sin{from{opacity:0;transform:translateY(12px)}}
+.kick{font-size:clamp(15px,1.5vw,19px);font-weight:700;color:#ff9a80;margin:0 0 10px}
+.slide h2{font-size:clamp(34px,5.2vw,72px);line-height:1.05;font-weight:800;margin:0 0 18px;text-wrap:balance}
+.slide .lead{font-size:clamp(20px,2.3vw,30px);line-height:1.35;max-width:48ch;opacity:.92;margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(12px,2vw,24px);margin-top:clamp(18px,3vw,36px)}
+.fact{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:clamp(16px,2vw,26px)}
+.fact b{display:block;font-size:clamp(40px,5.5vw,76px);line-height:1;font-weight:800;color:#ffc93c;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fact span{display:block;margin-top:10px;font-size:clamp(16px,1.6vw,21px);line-height:1.35}
+.fact.c b{color:#ff9a80}.fact.g b{color:#5fe0b5}.fact.s b{color:#8fd3ff}
+.fact h3{font-size:clamp(22px,2.4vw,30px);margin:0 0 6px}
+.fact.km{border-top:6px solid #ff7a5c}.fact.ke{border-top:6px solid #4aa3d6}.fact.kf{border-top:6px solid #3cc79a}
+.scale{margin-top:16px;font-size:clamp(14px,1.3vw,17px);opacity:.8}
+.blist{list-style:none;padding:0;margin:clamp(14px,2vw,26px) 0 0;display:grid;gap:12px;max-width:62ch}
+.blist li{font-size:clamp(18px,2vw,26px);line-height:1.35;padding-left:1.3em;position:relative}
+.blist li::before{content:'';position:absolute;left:0;top:.5em;width:.55em;height:.55em;border-radius:50%;background:#ffc93c}
+.blist li.my::before{background:#ff9a80}
+.srcl{margin:14px 0 0;padding-left:1.2em;display:grid;gap:8px;font-size:clamp(14px,1.4vw,18px);opacity:.9;max-width:90ch}
+.src{margin-top:clamp(16px,2.5vw,30px);font-size:clamp(13px,1.2vw,15px);opacity:.65;max-width:100ch}
+.dacts{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,3vw,34px)}
+.dnav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;max-width:900px;width:100%;margin:0 auto}
+.dnav .pb{min-height:64px;font-size:19px;min-width:0}
+.dnav .main{background:#fff;color:#002233}
+.pb:disabled{opacity:.35;cursor:default}
+.ddots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.ddots button{width:26px;height:26px;border:0;padding:0;background:none;display:grid;place-items:center}
+.ddots button::after{content:'';width:12px;height:12px;border-radius:6px;background:rgba(255,255,255,.3)}
+.ddots button[aria-current=true]::after{background:#fff;width:24px}
+@media(max-width:600px){.whybox{grid-template-columns:1fr}.dnav{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ddots{grid-column:1/-1;order:-1}.dnav .pb{min-height:56px;font-size:16px}.dtop .pb{min-height:44px;font-size:14px;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}.slide{animation:none}}
 </style>
 </head>
 <body>
@@ -160,6 +198,7 @@ footer{color:var(--mute);font-size:14px}
       </label>
       <button class="big b-move" id="rnd" type="button">Zufallsübung</button>
       <button class="big b-ghost" id="reset" type="button">Zurücksetzen</button>
+      <button class="big b-ghost" type="button" data-deck>Warum Bewegung?</button>
     </div>
     <div class="filters" id="filters"></div>
   </div>
@@ -178,6 +217,15 @@ footer{color:var(--mute);font-size:14px}
     <div class="wrap">
       <h2>Fertige Pausenprogramme</h2>
       <div class="progs" id="progs"></div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="whybox">
+        <div><h2 style="margin:0 0 8px">Warum bewegte Pausen?</h2><p>Kurze Präsentation für Klasse oder Kollegium: was Bewegung im Kopf bewirkt, was Studien zeigen und wie wir es am JDBK machen. 10 Folien, etwa 5 Minuten – mit Wischen oder den Pfeiltasten blättern.</p></div>
+        <button class="big b-move" type="button" data-deck>Präsentation starten</button>
+      </div>
     </div>
   </section>
 
@@ -242,13 +290,29 @@ footer{color:var(--mute);font-size:14px}
   <div class="bar"><i id="pbar"></i></div>
 </div>
 
+<div id="deck" role="dialog" aria-modal="true" aria-label="Präsentation: Warum Bewegung beim Lernen hilft">
+  <div class="dtop">
+    <span id="dcount"></span>
+    <div class="r">
+      <button class="pb" id="dfs" type="button">Vollbild</button>
+      <button class="pb" id="dclose" type="button" aria-label="Präsentation schließen">Schließen ✕</button>
+    </div>
+  </div>
+  <div class="dstage" id="dstage" aria-live="polite"></div>
+  <div class="dnav">
+    <button class="pb" id="dprev" type="button">◀ Zurück</button>
+    <div class="ddots" id="ddots"></div>
+    <button class="pb main" id="dnext" type="button">Weiter ▶</button>
+  </div>
+</div>
+
 <script>
 {
 const EX=[
 // ---------- BEWEGT ----------
 {id:'schulter',t:'Schulter- und Nackenlocker',k:'b',ort:'Am Platz',tags:['Nacken','Schultern','Kollegium'],intro:'Löst Verspannungen nach langem Sitzen und Schreiben.',steps:[['Aufrecht hinsetzen oder hinstellen. Schultern langsam nach hinten kreisen.',30],['Jetzt nach vorne kreisen – groß und langsam.',30],['Kopf langsam zur rechten Schulter neigen, ruhig atmen.',20],['Und zur linken Schulter neigen.',20],['Schultern hochziehen, kurz halten – und fallen lassen. Dreimal.',20]],tip:'Den Kopf nie in den Nacken fallen lassen, nur seitlich neigen.'},
 {id:'hampel',t:'Hampelmann-Mix',k:'b',ort:'Im Raum',tags:['Kreislauf','Wachmacher','Beine'],intro:'Bringt den Kreislauf in Schwung – ideal nach dem Mittagstief.',steps:[['Klassischer Hampelmann. Leise Variante: nur seitlich tippen statt springen.',30],['Arme nur nach vorne strecken, Beine weiter auf und zu.',30],['Ski-Hampelmann: Beine vor und zurück wechseln, Arme gegengleich.',30],['Locker ausschütteln: Arme, Beine, ganzer Körper.',20]],tip:'Alternative ohne Springen: Marschieren auf der Stelle.'},
-{id:'kreuz',t:'Überkreuz-Bewegung',k:'f',ort:'Am Platz',tags:['Koordination','Gehirn','Konzentration'],intro:'Rechte Hand zum linken Knie und umgekehrt – beide Gehirnhälften arbeiten zusammen.',steps:[['Im Stehen: rechter Ellbogen zum linken Knie, dann links zum rechten Knie. Im Takt.',40],['Schneller werden – aber sauber bleiben.',20],['Jetzt hinter dem Körper: rechte Hand zur linken Ferse und umgekehrt.',30],['Ruhig stehen, drei tiefe Atemzüge.',15]],tip:'Im Sitzen geht es auch: Knie anheben, Hand auf Gegenknie.'},
+{id:'kreuz',t:'Überkreuz-Bewegung',k:'f',ort:'Am Platz',tags:['Koordination','Gehirn','Konzentration'],intro:'Rechte Hand zum linken Knie und umgekehrt – eine Koordinationsaufgabe, die müde Köpfe wach macht.',steps:[['Im Stehen: rechter Ellbogen zum linken Knie, dann links zum rechten Knie. Im Takt.',40],['Schneller werden – aber sauber bleiben.',20],['Jetzt hinter dem Körper: rechte Hand zur linken Ferse und umgekehrt.',30],['Ruhig stehen, drei tiefe Atemzüge.',15]],tip:'Im Sitzen geht es auch: Knie anheben, Hand auf Gegenknie.'},
 {id:'stuhlbeuge',t:'Aufstehen ohne Hände',k:'b',ort:'Am Platz',tags:['Beine','Kraft','Rücken'],intro:'Kräftigt Beine und Po – mit dem eigenen Stuhl.',steps:[['Vorn auf den Stuhl setzen, Füße hüftbreit, Arme vor der Brust kreuzen.',10],['Ohne Hände aufstehen und langsam wieder hinsetzen. Im eigenen Tempo.',45],['Pause: im Stehen die Beine ausschütteln.',15],['Zweite Runde: unten kurz über dem Stuhl schweben, dann aufstehen.',40]],tip:'Stuhl vorher prüfen: Rollstühle mit Bremse sichern oder nicht benutzen.'},
 {id:'zahlenklatsch',t:'1-2-3-Klatschen',k:'f',ort:'Am Platz',tags:['Gehirn','Partner','Konzentration','Lachen'],intro:'Partnerspiel für den Kopf: aus Zahlen werden Bewegungen.',steps:[['Zu zweit gegenüber. Abwechselnd zählen: A sagt 1, B sagt 2, A sagt 3, B sagt 1 …',40],['Neue Regel: Statt „1“ wird geklatscht.',40],['Statt „2“ wird gestampft – Klatschen bleibt.',40],['Statt „3“ wird gesprungen oder geschnipst. Wer schafft eine Runde ohne Fehler?',40]],tip:'Fehler sind erwünscht – Lachen ist Teil der Übung.'},
 {id:'finger',t:'Fingerknoten',k:'f',ort:'Am Platz',tags:['Gehirn','Koordination','Hände'],intro:'Feinmotorik-Trick, der sofort wach macht.',steps:[['Daumen tippt nacheinander Zeige-, Mittel-, Ring- und kleinen Finger an. Beide Hände gleichzeitig.',30],['Rechte Hand beginnt beim Zeigefinger, linke beim kleinen Finger.',30],['Eine Hand zeigt „Daumen hoch“, die andere zeigt mit dem Zeigefinger. Auf Kommando wechseln.',40],['Hände ausschütteln und lockern.',10]],tip:'Langsam anfangen – das Tempo kommt von allein.'},
@@ -459,6 +523,36 @@ $('#psound').addEventListener('click',ev=>{P.sound=!P.sound;ev.currentTarget.set
 if(!document.fullscreenEnabled)$('#pfs').style.display='none';
 $('#pfs').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#player').requestFullscreen()}catch(e){$('#pfs').textContent='Vollbild n. v.'}});
 document.addEventListener('keydown',ev=>{if(!$('#player').classList.contains('on'))return;if(ev.key==='Escape')close();else if(ev.key==='ArrowRight')go(1);else if(ev.key==='ArrowLeft')go(-1);else if(ev.key===' '){ev.preventDefault();toggle()}});
+
+/* ---------- Präsentation ---------- */
+const SL=[
+`<p class="kick">Gesundheitsteam JDBK · Pausenzeit</p><h2>Bewegt lernt man besser.</h2><p class="lead">Warum drei Minuten Bewegung oder Ruhe keine verlorene Unterrichtszeit sind – sondern Aufmerksamkeit zurückholen.</p><p class="src">Für Klasse und Kollegium · etwa 5 Minuten · blättern mit ◀ ▶, Wischen oder Pfeiltasten</p>`,
+`<p class="kick">Ausgangslage</p><h2>Wir sitzen. Sehr viel.</h2><div class="facts"><div class="fact c"><b>12+ Std.</b><span>sitzen Schulkinder in Deutschland pro Tag – Unterricht, Bus, Bildschirm und Freizeit zusammengerechnet.</span></div><div class="fact"><b>1 von 3</b><span>Schülerinnen und Schülern bewegt sich laut Befragung ausreichend. Zwei Drittel gelten als bewegungsarm.</span></div><div class="fact s"><b>1 von 4</b><span>Jugendlichen weltweit schafft an keinem einzigen Tag der Woche 60 aktive Minuten.</span></div></div><p class="src">Quellen: DAK-Präventionsradar, Pressemitteilung 26.09.2022 (rund 18.000 Befragte, Klassen 5–10) · WHO, globale Schätzungen vom November 2026 (11–17 Jahre)</p>`,
+`<p class="kick">Die Empfehlung</p><h2>60 Minuten am Tag – gern in kleinen Portionen.</h2><p class="lead">Die WHO empfiehlt Jugendlichen täglich mindestens eine Stunde mäßige bis kräftige Bewegung. Sie darf sich aus vielen kleinen Stücken zusammensetzen: Radweg, Treppe, Pausenhof – und Bewegungspausen im Unterricht.</p><div class="facts"><div class="fact"><b>2,7</b><span>aktive Tage pro Woche schaffen Jugendliche im Durchschnitt.</span></div><div class="fact c"><b>14 %</b><span>sind an allen sieben Tagen aktiv. Seit 2010 hat sich daran kaum etwas verändert.</span></div></div><p class="src">Quelle: WHO, Pressemitteilung vom 9.11.2026</p>`,
+`<p class="kick">Was im Kopf passiert</p><h2>Bewegung schaltet das Gehirn auf Empfang.</h2><div class="facts"><div class="fact c"><h3>Mehr Durchblutung</h3><span>Das Herz schlägt schneller, das Gehirn bekommt mehr Sauerstoff und Energie.</span></div><div class="fact"><h3>Wacher Zustand</h3><span>Botenstoffe wie Noradrenalin und Dopamin heben Aufmerksamkeit und Antrieb.</span></div><div class="fact g"><h3>Wachstumsfaktor BDNF</h3><span>Unterstützt neue Verbindungen zwischen Nervenzellen – besonders im Hippocampus, der für Lernen und Gedächtnis zentral ist.</span></div></div><p class="src">Quelle: Liu &amp; Nusslock (2018), Übersichtsarbeit in Frontiers in Neuroscience. Ehrlich gesagt: Die Neubildung von Nervenzellen durch Bewegung ist vor allem im Tierversuch gut belegt; beim Menschen ist die Forschung schwieriger.</p>`,
+`<p class="kick">Der Sofort-Effekt</p><h2>Schon eine kurze Einheit schärft das Denken.</h2><div class="facts"><div class="fact"><b>d = 0,52</b><span>Mittlerer Effekt auf die exekutiven Funktionen direkt nach Bewegung – planen, umschalten, Impulse bremsen. Bei 13- bis 17-Jährigen genauso wie bei jungen Erwachsenen.</span></div><div class="fact g"><b>0,32–0,39</b><span>Effekte auf Verarbeitungstempo, Aufmerksamkeit und Hemmung bei Jugendlichen und jungen Erwachsenen – ausgewertet aus 44 Studien zu kurzen Einheiten.</span></div></div><p class="scale">Zum Einordnen: 0,2 = kleiner · 0,5 = mittlerer · 0,8 = großer Effekt</p><p class="src">Quellen: Verburgh et al. (2014), Meta-Analyse im British Journal of Sports Medicine · Haverkamp et al. (2020), Meta-Analyse im Journal of Sports Sciences</p>`,
+`<p class="kick">Im Klassenraum</p><h2>Mehr bei der Sache – ohne Lernzeit zu verlieren.</h2><div class="facts"><div class="fact"><b>0,60</b><span>Effekt von Bewegung im Klassenraum auf das „Bei-der-Sache-Sein“: weniger Abschweifen, mehr Mitarbeit nach der Pause.</span></div><div class="fact g"><b>kein Minus</b><span>Bewegungspausen verschlechtern die Aufmerksamkeit nicht – mehrere Studien zeigen Verbesserungen, vor allem bei der gezielten Aufmerksamkeit.</span></div></div><p class="src">Quellen: Watson et al. (2017), Meta-Analyse, International Journal of Behavioral Nutrition and Physical Activity (Grundschulstudien) · Infantes-Paniagua et al. (2021), Meta-Analyse, Brain Sciences</p>`,
+`<p class="kick">Nicht nur toben</p><h2>Die richtige Pause zur richtigen Zeit.</h2><div class="facts"><div class="fact km"><h3>Bewegt</h3><span>Wenn die Klasse müde ist: nach dem Mittag, nach langer Stillarbeit. Kreislauf hoch, Kopf wach.</span></div><div class="fact ke"><h3>Entspannt</h3><span>Wenn es unruhig oder stressig wird: vor Klassenarbeiten, nach Konflikten. Langes Ausatmen beruhigt.</span></div><div class="fact kf"><h3>Fokussiert</h3><span>Wenn gleich Denkarbeit kommt: Koordination und Kopfspiele holen die Aufmerksamkeit zurück.</span></div></div>`,
+`<p class="kick">Ehrlich bleiben</p><h2>Keine Wunderpille – aber ein gutes Werkzeug.</h2><ul class="blist"><li>Die Effekte sind klein bis mittel, und die Studien sind sehr unterschiedlich aufgebaut.</li><li>Viele Studien stammen aus Grundschulen. Für unser Alter gibt es weniger Daten – aber die vorhandenen zeigen in dieselbe Richtung.</li><li class="my">Mythos: „Überkreuzbewegungen verbinden die Gehirnhälften.“ Dafür gibt es keine Belege. Was wirkt, ist die Bewegung selbst und die Herausforderung für die Koordination.</li><li>Fazit: Drei Minuten kosten wenig, schaden nicht und helfen oft.</li></ul>`,
+`<p class="kick">So machen wir es am JDBK</p><h2>2 bis 5 Minuten. Freiwillig. Regelmäßig.</h2><ul class="blist"><li>Etwa alle 20 bis 30 Minuten – oder sobald die Konzentration sichtbar sinkt.</li><li>Am Touchpanel: Übung suchen oder Zufallsübung, der Timer läuft mit.</li><li>Wer nicht kann oder will, macht die ruhige Variante im Sitzen.</li><li>Danach kurz mit Sternen bewerten – so sehen wir, was ankommt.</li><li>Auch fürs Kollegium: nach Konferenzen und langen Korrekturtagen.</li></ul><div class="dacts"><button class="big b-move" type="button" data-act="rnd">Zufallsübung starten</button><button class="pb" type="button" data-act="grid" style="min-height:56px">Zur Übungsauswahl</button></div>`,
+`<p class="kick">Quellen</p><h2>Zum Nachlesen</h2><ol class="srcl"><li>WHO (9.11.2026): Pressemitteilung „One in four adolescents worldwide reported no active days in the previous week“.</li><li>DAK-Gesundheit (26.09.2022): Präventionsradar – „Coronazeit verschärft Bewegungsarmut bei Schulkindern“.</li><li>Verburgh, L. u. a. (2014): Physical exercise and executive functions in preadolescent children, adolescents and young adults: a meta-analysis. Br J Sports Med 48, 973–979.</li><li>Haverkamp, B. F. u. a. (2020): Effects of physical activity interventions on cognitive outcomes and academic performance in adolescents and young adults: a meta-analysis. J Sports Sci 38, 2637–2660.</li><li>Watson, A. u. a. (2017): Effect of classroom-based physical activity interventions on academic and physical activity outcomes. Int J Behav Nutr Phys Act 14, 114.</li><li>Infantes-Paniagua, Á. u. a. (2021): Active School Breaks and Students’ Attention: A Systematic Review with Meta-Analysis. Brain Sci 11, 675.</li><li>Liu, P. Z. &amp; Nusslock, R. (2018): Exercise-Mediated Neurogenesis in the Hippocampus via BDNF. Front Neurosci 12, 52.</li></ol>`
+];
+const D={i:0,x:null};
+function deckShow(){$('#dstage').innerHTML='<div class="slide">'+SL[D.i]+'</div>';$('#dcount').textContent=`Folie ${D.i+1} von ${SL.length}`;$('#ddots').innerHTML=SL.map((_,i)=>`<button type="button" data-i="${i}" aria-label="Folie ${i+1}" aria-current="${i===D.i}"></button>`).join('');$('#dprev').disabled=D.i===0;$('#dnext').textContent=D.i===SL.length-1?'Fertig ✓':'Weiter ▶';$('#deck').scrollTop=0}
+function deckOpen(){D.i=0;$('#deck').classList.add('on');document.body.style.overflow='hidden';deckShow();$('#dnext').focus()}
+function deckClose(){$('#deck').classList.remove('on');document.body.style.overflow='';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function deckGo(d){const n=D.i+d;if(n<0)return;if(n>=SL.length)return deckClose();D.i=n;deckShow()}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-deck]'))deckOpen()});
+$('#dprev').addEventListener('click',()=>deckGo(-1));
+$('#dnext').addEventListener('click',()=>deckGo(1));
+$('#dclose').addEventListener('click',deckClose);
+$('#ddots').addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(!b)return;D.i=+b.dataset.i;deckShow()});
+$('#dstage').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;deckClose();if(b.dataset.act==='rnd')$('#rnd').click();else $('#grid').scrollIntoView({behavior:'smooth',block:'start'})});
+if(!document.fullscreenEnabled)$('#dfs').style.display='none';
+$('#dfs').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#deck').requestFullscreen()}catch(e){$('#dfs').textContent='Vollbild n. v.'}});
+document.addEventListener('keydown',ev=>{if(!$('#deck').classList.contains('on'))return;if(ev.key==='Escape')deckClose();else if(ev.key==='ArrowRight'||ev.key==='PageDown')deckGo(1);else if(ev.key==='ArrowLeft'||ev.key==='PageUp')deckGo(-1);else if(ev.key===' '&&!ev.target.closest('button')){ev.preventDefault();deckGo(1)}});
+$('#deck').addEventListener('touchstart',ev=>{D.x=ev.touches[0].clientX;D.y=ev.touches[0].clientY},{passive:true});
+$('#deck').addEventListener('touchend',ev=>{if(D.x===null)return;const dx=ev.changedTouches[0].clientX-D.x,dy=ev.changedTouches[0].clientY-D.y;D.x=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)deckGo(dx<0?1:-1)},{passive:true});
 
 function loadQR(){const box=$('#qr');const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{try{box.textContent='';new QRCode(box,{text:'https://teens.fit-4-future.de/',width:200,height:200,colorDark:'#002233',colorLight:'#ffffff'})}catch(e){box.textContent='QR-Code nicht verfügbar'}};s.onerror=()=>box.textContent='QR-Code nicht verfügbar';document.head.appendChild(s)}
 $('#nEx').textContent=EX.length;drawFilters();draw();drawLinks();drawSend();drawStats();loadQR();
