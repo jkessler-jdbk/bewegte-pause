@@ -409,26 +409,26 @@ const fmt=sec=>{const m=Math.round(sec/60*2)/2;return (m<1?'< 1':String(m).repla
 EX.forEach(e=>{e.sec=total(e);e.hay=norm([e.t,e.intro,e.tip,e.ort,KL[e.k].toLowerCase()+' '+KW[e.k],...e.tags,...e.steps.map(s=>s[0])].join(' '))});
 
 /* ---------- Filter ---------- */
-const F={q:'',k:'',tag:'',dur:'',ort:'',rate:''};
+const F={q:'',k:'',tag:'',dur:'',ort:'',wer:'',rate:''};
 const tagCount={};EX.forEach(e=>e.tags.forEach(t=>tagCount[t]=(tagCount[t]||0)+1));
 const TOP=Object.keys(tagCount).sort((a,b)=>tagCount[b]-tagCount[a]).slice(0,10);
-const GROUPS=[['k','Art',[['','Alle'],['b','Bewegt'],['e','Entspannt'],['f','Fokussiert']]],['dur','Dauer',[['','Alle'],['2','bis 2 Min.'],['4','bis 4 Min.']]],['ort','Ort',[['','Alle'],['Am Platz','Am Platz'],['Im Raum','Im Raum']]],['rate','Bewertung',[['','Alle'],['3','ab 3 ★'],['4','ab 4 ★'],['top','Beste zuerst']]],['tag','Fokus',[['','Alle'],...TOP.map(t=>[t,t])]]];
+const GROUPS=[['k','Art',[['','Alle'],['b','Bewegt'],['e','Entspannt'],['f','Fokussiert']]],['dur','Dauer',[['','Alle'],['2','bis 2 Min.'],['4','bis 4 Min.']]],['ort','Ort',[['','Alle'],['Am Platz','Am Platz'],['Im Raum','Im Raum']]],['wer','Mit wem',[['','Alle'],['1','Einzeln'],['2','Zu zweit']]],['rate','Bewertung',[['','Alle'],['3','ab 3 ★'],['4','ab 4 ★'],['top','Beste zuerst']]],['tag','Fokus',[['','Alle'],...TOP.map(t=>[t,t])]]];
 function drawFilters(){
   $('#filters').innerHTML=GROUPS.map(([key,label,opts])=>`<div class="fg${key==='tag'?' wide':''}" role="group" aria-label="${esc(label)}"><span>${esc(label)}</span><div>${opts.map(([v,l])=>`<button class="chip" type="button" data-f="${key}" data-v="${esc(v)}" aria-pressed="${F[key]===v}">${esc(l)}</button>`).join('')}</div></div>`).join('');
 }
 function list(){
   const q=norm(F.q.trim()).split(/\s+/).filter(Boolean);
-  return EX.filter(e=>(!F.k||e.k===F.k)&&(!F.tag||e.tags.includes(F.tag))&&(!F.ort||e.ort===F.ort)&&(!F.dur||e.sec<=+F.dur*60)&&q.every(w=>e.hay.includes(w))&&(F.rate!=='3'&&F.rate!=='4'||((stat(e.id)||{avg:0}).avg>=+F.rate)));
+  return EX.filter(e=>(!F.k||e.k===F.k)&&(!F.tag||e.tags.includes(F.tag))&&(!F.ort||e.ort===F.ort)&&(!F.wer||(F.wer==='2')===e.tags.includes('Partner'))&&(!F.dur||e.sec<=+F.dur*60)&&q.every(w=>e.hay.includes(w))&&(F.rate!=='3'&&F.rate!=='4'||((stat(e.id)||{avg:0}).avg>=+F.rate)));
 }
 function draw(){
   let L=list();
   if(F.rate==='top')L=L.slice().sort((a,b)=>{const x=stat(a.id),y=stat(b.id);return (y?y.avg:-1)-(x?x.avg:-1)||(y?y.n:0)-(x?x.n:0)});
   $('#count').textContent=L.length===EX.length?`${EX.length} Übungen`:`${L.length} von ${EX.length} Übungen`;
-  $('#grid').innerHTML=L.length?L.map(e=>`<article class="card ${KC[e.k]}"><div class="ctop"><span class="pill">${KL[e.k]}</span><span class="min">${fmt(e.sec)} · ${esc(e.ort)}</span></div><h3>${esc(e.t)}</h3>${rtHtml(e.id)}<p>${esc(e.intro)}</p><div class="tags">${e.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div><button class="go" type="button" data-go="${e.id}">Starten</button></article>`).join(''):`<div class="empty">Keine Übung gefunden. Andere Suchwörter probieren oder <button class="chip" style="color:inherit;border-color:currentColor" type="button" id="reset2">Filter zurücksetzen</button></div>`;
+  $('#grid').innerHTML=L.length?L.map(e=>`<article class="card ${KC[e.k]}"><div class="ctop"><span class="pill">${KL[e.k]}</span><span class="min">${fmt(e.sec)} · ${esc(e.ort)}${e.tags.includes('Partner')?' · zu zweit':''}</span></div><h3>${esc(e.t)}</h3>${rtHtml(e.id)}<p>${esc(e.intro)}</p><div class="tags">${e.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div><button class="go" type="button" data-go="${e.id}">Starten</button></article>`).join(''):`<div class="empty">Keine Übung gefunden. Andere Suchwörter probieren oder <button class="chip" style="color:inherit;border-color:currentColor" type="button" id="reset2">Filter zurücksetzen</button></div>`;
 }
 $('#filters').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(!b)return;F[b.dataset.f]=b.dataset.v;drawFilters();draw()});
 $('#q').addEventListener('input',ev=>{F.q=ev.target.value;draw();drawLinks()});
-function reset(){Object.assign(F,{q:'',k:'',tag:'',dur:'',ort:'',rate:''});$('#q').value='';drawFilters();draw();drawLinks()}
+function reset(){Object.assign(F,{q:'',k:'',tag:'',dur:'',ort:'',wer:'',rate:''});$('#q').value='';drawFilters();draw();drawLinks()}
 $('#reset').addEventListener('click',reset);
 $('#grid').addEventListener('click',ev=>{if(ev.target.id==='reset2')return reset();const b=ev.target.closest('[data-go]');if(b)play([EX.find(e=>e.id===b.dataset.go)],null)});
 $('#rnd').addEventListener('click',()=>{const L=list();const pool=L.length?L:EX;play([pool[Math.floor(Math.random()*pool.length)]],null)});
