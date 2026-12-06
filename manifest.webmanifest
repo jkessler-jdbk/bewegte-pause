@@ -3,7 +3,7 @@
   "short_name": "Pausenzeit",
   "description": "Kurze bewegte und entspannte Pausen für Klassen und Kollegium am Joseph-DuMont-Berufskolleg Köln – fürs Touchpanel gebaut.",
   "lang": "de",
-  "id": "./",
+  "id": "/bewegte-pause/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
