@@ -447,7 +447,7 @@ $('#copyid').addEventListener('click',async ev=>{try{await navigator.clipboard.w
 
 /* ---------- Bewertungen ---------- */
 /* Wöchentlich automatisch aktualisiert aus dem Google-Formular – nur die Zeile zwischen den Markern ändern */
-/*BASE-START*/const BASE={},BASE_USE={},BASE_DATE='';/*BASE-END*/
+/*BASE-START*/const BASE={"abklatsch":[5,1],"acht":[5,1],"gedanken":[5,1],"kim":[5,1],"kreuz":[5,1],"pmr":[5,1],"schnick":[5,1],"schulter":[5,1],"sinne":[5,1],"spiegel":[8,2],"stille":[5,1],"wuerfel":[5,1],"zaehlen":[2,1],"zahlenklatsch":[5,1]},BASE_USE={"acht":[2,1],"box":[1,0],"gedanken":[1,1],"kreuz":[1,1],"ohrnase":[1,0],"pmr":[1,1],"rueckwaerts":[1,0],"schnick":[1,1],"schulter":[1,1],"sinne":[1,1],"spiegel":[2,2],"stille":[1,1],"zahlenklatsch":[1,1]},BASE_DATE='06.12.2026';/*BASE-END*/
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSe4kcaP0zN1L5LXmKks-CW4tIlAmyTOXjMJZu9XpvUg6NR2-Q/viewform';
 const RT={pend:{},use:{}};
 try{const o=JSON.parse(localStorage.getItem('pz-use')||'{}');if(o&&typeof o==='object')RT.use=o}catch(e){}
