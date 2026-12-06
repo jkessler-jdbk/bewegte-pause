@@ -18,3 +18,6 @@ Nie `index.html` im Repo direkt bearbeiten – immer über das Artefakt und das 
 
 ## Dateien
 `index.html` (aus dem Skript), `sw.js` (Cache `pausenzeit-jdbk-vN`), `manifest.webmanifest`, `version.txt`, `icons/`, `.nojekyll`, `tools/artefakt_zu_app.py`.
+
+## Wichtig: App-Kennung
+`manifest.webmanifest` hat `"id": "/bewegte-pause/"`. Nicht auf `"./"` ändern: Die id wird gegen die Domain aufgelöst, und `"./"` wäre dieselbe Kennung wie beim DQ-Mathe-Cockpit (gleiche Domain jkessler-jdbk.github.io) – Chrome würde beide Apps vermischen.
