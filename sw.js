@@ -1,7 +1,7 @@
 /* Pausenzeit JDBK · Service Worker
    VERSION bei jeder neuen Seitenversion erhöhen (auch in version.txt).
    Dann erkennen Touchpanels und Handys das Update und zeigen „Jetzt aktualisieren“. */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'pausenzeit-jdbk-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
