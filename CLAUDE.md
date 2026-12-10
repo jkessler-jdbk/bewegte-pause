@@ -1,9 +1,9 @@
-# Pausenzeit JDBK – App (GitHub Pages)
+# JDBK Pausenzeit – App (GitHub Pages)
 
 Bewegte, entspannte und fokussierte Pausen für Klassen und Kollegium am Joseph-DuMont-Berufskolleg Köln (Gesundheitsteam, Jens Keßler). Läuft auf den Touchpanels als installierte Web-App.
 
 ## Wo was liegt
-- **Hauptversion = Claude-Artefakt** „Pausenzeit JDBK“, slug `161cd0dc-dd4b-44ad-bf80-f507fc782da5`, https://claude.ai/artifact/3jNajvPVc62oFPPQvjPbbz (öffentlich geteilt: beim Speichern `shared_live: "public"`, `artifact_title: "Pausenzeit JDBK"`).
+- **Hauptversion = Claude-Artefakt** „JDBK Pausenzeit“, slug `161cd0dc-dd4b-44ad-bf80-f507fc782da5`, https://claude.ai/artifact/3jNajvPVc62oFPPQvjPbbz (öffentlich geteilt: beim Speichern `shared_live: "public"`, `artifact_title: "JDBK Pausenzeit"`).
 - **App = dieses Repo**, Branch `main`, GitHub Pages: https://jkessler-jdbk.github.io/bewegte-pause/
 - Bewertungen: Google-Formular → Tabelle „Pausenzeit JDBK – Bewertungen (Antworten)“; die Sonntagsaufgabe schreibt die Werte in die Marker-Zeile `/*BASE-START*/…/*BASE-END*/`.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut aus dem Claude-Artefakt „Pausenzeit JDBK“ die App-Version für GitHub Pages.
+"""Baut aus dem Claude-Artefakt „JDBK Pausenzeit“ die App-Version für GitHub Pages.
 
 Aufruf:  python3 tools/artefakt_zu_app.py <artefakt.html>
 - fügt App-Kopfzeilen (Manifest, Icons) und Service-Worker + Update-Hinweis ein
@@ -14,8 +14,8 @@ HEAD = '''<!-- App (PWA): Angaben für Desktop-Verknüpfung und „Zum Home-Bild
 <meta name="theme-color" content="#00537c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pausenzeit">
-<meta name="application-name" content="Pausenzeit">
+<meta name="apple-mobile-web-app-title" content="JDBK Pausenzeit">
+<meta name="application-name" content="JDBK Pausenzeit">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 '''
